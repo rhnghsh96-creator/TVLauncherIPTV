@@ -993,7 +993,7 @@ public class IptvActivity extends Activity {
         return Kit.shape(this, radiusDp, fill, rim);
     }
 
-    private static final int INK = Ui.INK, INK_SOFT = Ui.INK_SOFT;
+    private static final int INK = Ui.INK;
 
     /**
      * What is selected, as on an Apple TV: it turns white and its words turn dark, so there is never a doubt
@@ -7100,18 +7100,14 @@ public class IptvActivity extends Activity {
             if (n++ >= 8) break;
             final Intent i = o[2].isEmpty() ? null : offerIntent(o[2]);
             final String pkg = i == null ? null : appFor(i);
-            Runnable press = pkg == null ? null : () -> {
-                if (MainActivity.NEEDS_VPN.contains(pkg) && !Vpn.on(this)) {
-                    openInEncore(m);                     // its Where to Watch asks about the VPN first
-                    return;
-                }
+            Runnable press = pkg == null ? null : () -> Vpn.gate(this, pkg, o[0], false, () -> {
                 Charts.started(Profiles.prefs(this), m);
                 try {
-                    startActivity(i);
+                    startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (Exception e) {
                     notice("Could not open " + o[0]);
                 }
-            };
+            });
             line.addView(offerCard(o[0], o.length > 3 ? o[3] : "", "STREAM".equals(o[1]) ? "Included" : "RENT".equals(o[1]) ? "Rent" : "Buy", press));
         }
         block.addView(hs);

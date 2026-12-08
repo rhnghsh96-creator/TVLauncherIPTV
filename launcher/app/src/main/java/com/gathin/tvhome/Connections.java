@@ -7,9 +7,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -770,31 +767,8 @@ final class Connections {
      * GETs. Only a question too long for an address is sent as a form. Network call: off the main thread.
      */
     private static String ask(String sparql) throws Exception {
-        if (Franchise.quietMs() > 0) throw new Franchise.Busy();   // asked for quiet: nothing sent
-        String form = "query=" + URLEncoder.encode(sparql, "UTF-8");
-        boolean get = fitsAddress(form);
-        HttpURLConnection c = (HttpURLConnection) new URL("https://query.wikidata.org/sparql" + (get ? "?" + form : "")).openConnection();
-        try {
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(12000);
-            c.setRequestProperty("Accept", "text/csv");
-            // Wikidata asks every program to say what it is; nothing about the viewer is sent.
-            c.setRequestProperty("User-Agent", "tvhome-launcher/2.0 (Android TV home screen; looks up connections between films)");
-            c.setUseCaches(true);           // a public question: may be answered from the web cache (Kit.netCache)
-            if (!get) {
-                c.setDoOutput(true);
-                c.setRequestMethod("POST");
-                c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-                c.getOutputStream().write(form.getBytes("UTF-8"));
-            }
-            // 429: quiet for a while, shared with the series lookups (Franchise), as both ask the same server.
-            Franchise.busy(c);
-            try (InputStream in = c.getInputStream()) {
-                return new String(Kit.readAll(in, 2_000_000), "UTF-8");
-            }
-        } finally {
-            c.disconnect();
-        }
+        return Net.sparql(sparql, "text/csv",
+                "tvhome-launcher/2.0 (Android TV home screen; looks up connections between films)");
     }
 
     /**

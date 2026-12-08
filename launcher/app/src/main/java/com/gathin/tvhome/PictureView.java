@@ -54,6 +54,7 @@ final class PictureView extends GLSurfaceView implements GLSurfaceView.Renderer,
     private FloatBuffer quad;
     private long lastMeasure, lastProbeDrawn;
     private final ByteBuffer probe = ByteBuffer.allocateDirect(PROBE_W * PROBE_H * 4).order(ByteOrder.nativeOrder());
+    private final ByteBuffer lutBuf = ByteBuffer.allocateDirect(256 * 4).order(ByteOrder.nativeOrder());
 
     // ---- the EGL probe: once per process, before any PictureView is made ----------------------------------------
 
@@ -339,21 +340,31 @@ final class PictureView extends GLSurfaceView implements GLSurfaceView.Renderer,
     /** The look into the GPU: the curve as a 256x1 table (1 KB), the matrix as a uniform. */
     private void upload(PictureMode.Look l) {
         byte[] t = PictureMode.table(l);
-        ByteBuffer b = ByteBuffer.allocateDirect(256 * 4);
-        for (byte v : t) b.put(v).put(v).put(v).put((byte) 255);
-        b.position(0);
+        lutBuf.clear();
+        for (byte v : t) lutBuf.put(v).put(v).put(v).put((byte) 255);
+        lutBuf.position(0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, lut);
-        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, 256, 1, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, b);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, 256, 1, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, lutBuf);
         GLES20.glUseProgram(program);
         GLES20.glUniformMatrix3fv(uMatrix, 1, false, PictureMode.matrix(l), 0);
     }
 
     /** Leaving: the player is told first, so it never draws into a surface that is gone. */
     void release() {
-        main.post(() -> target.surface(null));
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            target.surface(null);
+        } else {
+            main.post(() -> target.surface(null));
+        }
         queueEvent(() -> {
             if (frames != null) frames.release();
             if (out != null) out.release();
+            // GL cleanup so the surface is fully detached before ExoPlayer/GL destroys it.
+            if (program != 0) { GLES20.glDeleteProgram(program); program = 0; }
+            if (oes != 0) { GLES20.glDeleteTextures(1, new int[]{oes}, 0); oes = 0; }
+            if (lut != 0) { GLES20.glDeleteTextures(1, new int[]{lut}, 0); lut = 0; }
+            if (probeTex != 0) { GLES20.glDeleteTextures(1, new int[]{probeTex}, 0); probeTex = 0; }
+            if (probeFbo != 0) { GLES20.glDeleteFramebuffers(1, new int[]{probeFbo}, 0); probeFbo = 0; }
             frames = null;
             out = null;
         });

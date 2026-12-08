@@ -56,13 +56,38 @@ public final class ShellMain {
             BufferedReader in = new BufferedReader(new InputStreamReader(logcat.getInputStream()));
             String line;
             while ((line = in.readLine()) != null) {
-                if (line.contains("TvHomeCmd") && line.contains("sleep-now")) {
+                if (line.contains("TvHomeCmd")) {
                     if (canCheck && uidOf("/proc/" + pidOf(line)) != appUid) continue;   // not the launcher's own line
-                    // Sleep timer in the launcher: it cannot sleep the TV itself, the shell user can.
-                    try {
-                        Runtime.getRuntime().exec(new String[]{"input", "keyevent", "223"});
-                    } catch (Exception e) {
-                        System.out.println("tvhome_home: sleep failed: " + e.getClass().getSimpleName());
+                    if (line.contains("sleep-now")) {
+                        // Sleep timer in the launcher: it cannot sleep the TV itself, the shell user can.
+                        try {
+                            Runtime.getRuntime().exec(new String[]{"input", "keyevent", "223"});
+                        } catch (Exception e) {
+                            System.out.println("tvhome_home: sleep failed: " + e.getClass().getSimpleName());
+                        }
+                    } else if (line.contains("block-netflix")) {
+                        // Netflix started without VPN: stop its foreground process at once before it connects out.
+                        try {
+                            Runtime.getRuntime().exec(new String[]{"am", "force-stop", "com.netflix.ninja"}).waitFor();
+                        } catch (Exception e) {
+                            System.out.println("tvhome_home: block-netflix failed: " + e.getClass().getSimpleName());
+                        }
+                    } else if (line.contains("start-cmp:")) {
+                        String flat = line.substring(line.indexOf("start-cmp:") + 10).trim();
+                        if (allowedStart(flat)) {
+                            ComponentName cmp = ComponentName.unflattenFromString(flat);
+                            if (cmp != null) {
+                                try {
+                                    Intent go = new Intent(Intent.ACTION_MAIN).setComponent(cmp)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                                    Object[] argsCopy = call.clone();
+                                    for (int i = 0; i < types.length; i++) if (types[i] == Intent.class) argsCopy[i] = go;
+                                    start.invoke(am, argsCopy);
+                                } catch (Exception e) {
+                                    System.out.println("tvhome_home: start-cmp failed: " + e.getClass().getSimpleName());
+                                }
+                            }
+                        }
                     }
                     continue;
                 }
@@ -97,6 +122,11 @@ public final class ShellMain {
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    /** Only VPN clients and Netflix may be started through TvHomeCmd's fast shell path. */
+    static boolean allowedStart(String flat) {
+        return flat != null && flat.matches("(com\\.surfshark\\.vpnclient\\.android|com\\.nordvpn\\.android|com\\.netflix\\.ninja)/[A-Za-z0-9_.$]+");
     }
 
     /** The uid owning a path (a process's /proc folder, an app's data folder), or -1 when it cannot be read. */

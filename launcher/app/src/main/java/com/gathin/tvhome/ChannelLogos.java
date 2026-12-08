@@ -529,15 +529,19 @@ final class ChannelLogos {
         if (url == null || url.isEmpty() || badge(c, url) != null) return url != null && !url.isEmpty();
         Bitmap b = fetch(url, null);
         if (b == null) return false;
+        Bitmap small = null;
         try {
             float s = Math.min(48f / b.getWidth(), 48f / b.getHeight());
-            Bitmap small = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * s)), Math.max(1, Math.round(b.getHeight() * s)), true);
+            small = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * s)), Math.max(1, Math.round(b.getHeight() * s)), true);
             try (java.io.FileOutputStream o = new java.io.FileOutputStream(badgeFile(c, url))) {
                 small.compress(Bitmap.CompressFormat.PNG, 100, o);
             }
             return true;
         } catch (Exception e) {
             return false;
+        } finally {
+            if (small != null && small != b) small.recycle();
+            b.recycle();
         }
     }
 }

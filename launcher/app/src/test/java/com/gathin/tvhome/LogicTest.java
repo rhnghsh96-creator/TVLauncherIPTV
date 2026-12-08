@@ -785,4 +785,407 @@ public class LogicTest {
         assertEquals("Happy New Year", holiday(2027, 1, 1));
         assertNull(holiday(2026, 3, 10));
     }
+
+    // ---- Net: the one way out to the web ---------------------------------------------------------------------
+
+    /** A reply a loopback server gives: a status, an optional redirect, and a short body. */
+    private static final class Answer {
+        int code = 200;
+        String body = "ok";
+        String location;
+        String retryAfter;
+
+        static Answer code(int code) {
+            Answer a = new Answer();
+            a.code = code;
+            return a;
+        }
+
+        static Answer redirect(int code, String to) {
+            Answer a = code(code);
+            a.location = to;
+            return a;
+        }
+
+        static Answer text(String body) {
+            Answer a = new Answer();
+            a.body = body;
+            return a;
+        }
+    }
+
+    private interface Route {
+        Answer handle(String method, String path, String body) throws Exception;
+    }
+
+    /** A one-connection-at-a-time HTTP/1.1 server on the loopback, for watching what Net really sends. */
+    private static final class Web implements AutoCloseable {
+        private final java.net.ServerSocket server;
+        private final Thread thread;
+        private volatile Route route;
+        private volatile String method, path, body;
+        private volatile int hits;
+
+        Web() throws java.io.IOException {
+            server = new java.net.ServerSocket(0, 50, java.net.InetAddress.getLoopbackAddress());
+            thread = new Thread(this::serve, "test-web");
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        String base() {
+            return "http://127.0.0.1:" + server.getLocalPort();
+        }
+
+        void route(Route route) {
+            this.route = route;
+        }
+
+        String method() {
+            return method;
+        }
+
+        String path() {
+            return path;
+        }
+
+        String body() {
+            return body;
+        }
+
+        int hits() {
+            return hits;
+        }
+
+        private void serve() {
+            while (!server.isClosed()) {
+                try (java.net.Socket s = server.accept()) {
+                    s.setSoTimeout(5000);
+                    java.io.InputStream in = s.getInputStream();
+                    java.io.OutputStream out = s.getOutputStream();
+                    String request = line(in);
+                    if (request == null) continue;
+                    String[] first = request.split(" ");
+                    String m = first.length > 0 ? first[0] : "";
+                    String p = first.length > 1 ? first[1] : "/";
+                    java.util.Map<String, String> headers = new java.util.HashMap<>();
+                    for (String header; (header = line(in)) != null && !header.isEmpty(); ) {
+                        int at = header.indexOf(':');
+                        if (at > 0) headers.put(header.substring(0, at).trim().toLowerCase(java.util.Locale.US),
+                                header.substring(at + 1).trim());
+                    }
+                    if ("100-continue".equalsIgnoreCase(headers.get("expect"))) {
+                        out.write("HTTP/1.1 100 Continue\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
+                        out.flush();
+                    }
+                    int length;
+                    try {
+                        length = Integer.parseInt(headers.getOrDefault("content-length", "0"));
+                    } catch (NumberFormatException e) {
+                        length = 0;
+                    }
+                    byte[] sent = new byte[length];
+                    int got = 0;
+                    while (got < length) {
+                        int n = in.read(sent, got, length - got);
+                        if (n < 0) break;
+                        got += n;
+                    }
+                    method = m;
+                    path = p;
+                    body = new String(sent, 0, got, StandardCharsets.UTF_8);
+                    hits++;
+                    Answer answer = route == null ? new Answer() : route.handle(m, p, body);
+                    byte[] payload = answer.body == null ? new byte[0] : answer.body.getBytes(StandardCharsets.UTF_8);
+                    String head = "HTTP/1.1 " + answer.code + " " + reason(answer.code) + "\r\n"
+                            + "Connection: close\r\n"
+                            + (answer.location == null ? "" : "Location: " + answer.location + "\r\n")
+                            + (answer.retryAfter == null ? "" : "Retry-After: " + answer.retryAfter + "\r\n")
+                            + "Content-Length: " + payload.length + "\r\n\r\n";
+                    out.write(head.getBytes(StandardCharsets.ISO_8859_1));
+                    out.write(payload);
+                    out.flush();
+                } catch (Exception ignored) {
+                    // a client that stopped reading at its cap is not the server's problem
+                }
+            }
+        }
+
+        private static String line(java.io.InputStream in) throws java.io.IOException {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            int c = in.read();
+            if (c < 0) return null;
+            while (c >= 0 && c != '\n') {
+                if (c != '\r') b.write(c);
+                c = in.read();
+            }
+            return b.toString("ISO-8859-1");
+        }
+
+        private static String reason(int code) {
+            switch (code) {
+                case 200:
+                    return "OK";
+                case 301:
+                    return "Moved Permanently";
+                case 302:
+                    return "Found";
+                case 303:
+                    return "See Other";
+                case 307:
+                    return "Temporary Redirect";
+                case 308:
+                    return "Permanent Redirect";
+                case 429:
+                    return "Too Many Requests";
+                default:
+                    return "Status";
+            }
+        }
+
+        @Override
+        public void close() throws Exception {
+            server.close();
+            thread.join(2000);
+        }
+    }
+
+    private interface Call {
+        Object run() throws Exception;
+    }
+
+    private static void assertRejected(String message, Call call) {
+        try {
+            call.run();
+            org.junit.Assert.fail("should have been refused");
+        } catch (java.io.IOException e) {
+            if (message != null) {
+                assertNotNull(e.getMessage());
+                assertTrue(e.getMessage(), e.getMessage().contains(message));
+            }
+        } catch (Exception e) {
+            org.junit.Assert.fail("wrong failure: " + e);
+        }
+    }
+
+    @Test
+    public void netFollowsRedirectsAcrossHostsAndPaths() throws Exception {
+        try (Web a = new Web(); Web b = new Web()) {
+            a.route((m, p, b1) -> p.equals("/one") ? Answer.redirect(302, "/two")
+                    : p.equals("/two") ? Answer.redirect(301, b.base() + "/three") : Answer.code(404));
+            b.route((m, p, b1) -> p.equals("/three") ? Answer.text("landed") : Answer.code(404));
+            assertEquals("landed", Net.getString(a.base() + "/one", 2000, 2000, 4096, null, false));
+        }
+    }
+
+    @Test
+    public void netRefusesAddressesThatAreNotWebPages() throws Exception {
+        assertRejected("not a web address", () -> Net.getString("file:///etc/passwd", 1000, 1000, 1024, null, false));
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> Answer.redirect(302, "file:///etc/passwd"));
+            assertRejected("not a web address", () -> Net.getString(a.base() + "/x", 2000, 2000, 1024, null, false));
+        }
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> Answer.redirect(302, "intent://scan/#Intent;scheme=zxing;end"));
+            assertRejected("unknown protocol", () -> Net.getString(a.base() + "/x", 2000, 2000, 1024, null, false));
+        }
+    }
+
+    @Test
+    public void netTakesAnHttpsRedirectAndOnlyFailsToConnect() throws Exception {
+        int closed;
+        try (java.net.ServerSocket spare = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            closed = spare.getLocalPort();
+        }
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> Answer.redirect(302, "https://127.0.0.1:" + closed + "/x"));
+            try {
+                Net.getString(a.base() + "/x", 1000, 1000, 1024, null, false);
+                org.junit.Assert.fail("nothing is listening on that https port");
+            } catch (java.io.IOException e) {
+                assertFalse("https must not be refused as a non-web address: " + e.getMessage(),
+                        e.getMessage() != null && e.getMessage().contains("not a web address"));
+            }
+        }
+    }
+
+    @Test
+    public void netStopsReadingAtTheCap() throws Exception {
+        final int size = 64 * 1024;
+        char[] many = new char[size];
+        Arrays.fill(many, 'x');
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> Answer.text(new String(many)));
+            byte[] got = Net.getBytes(a.base() + "/big", 2000, 2000, 4096, null, false);
+            assertTrue("bounded by the reader: " + got.length, got.length <= 4096 + 16384);
+            assertTrue(got.length < size);
+        }
+    }
+
+    @Test
+    public void sparqlGoesInTheAddressUnlessItIsLong() throws Exception {
+        Franchise.quietUntil = 0;
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> Answer.text("ok"));
+            assertEquals("ok", Net.sparql(a.base(), "SELECT * WHERE { ?s ?p ?o }", "text/csv", "test"));
+            assertEquals("GET", a.method());
+            assertTrue(a.path().startsWith("/?query="));
+
+            StringBuilder longQuery = new StringBuilder("SELECT * WHERE { VALUES ?x { ");
+            for (int i = 0; i < 2000; i++) longQuery.append("wd:Q").append(i).append(' ');
+            longQuery.append("} }");
+            assertEquals("ok", Net.sparql(a.base(), longQuery.toString(), "text/csv", "test"));
+            assertEquals("POST", a.method());
+            assertTrue(a.body().startsWith("query="));
+            assertFalse(Connections.fitsAddress(a.body()));
+        } finally {
+            Franchise.quietUntil = 0;
+        }
+    }
+
+    @Test
+    public void sparqlBacksOffForAsLongAsWikidataAsks() throws Exception {
+        Franchise.quietUntil = 0;
+        try (Web a = new Web()) {
+            a.route((m, p, b) -> {
+                Answer answer = Answer.code(429);
+                answer.retryAfter = "30";
+                return answer;
+            });
+            try {
+                Net.sparql(a.base(), "SELECT * WHERE { ?s ?p ?o }", "text/csv", "test");
+                org.junit.Assert.fail("429 must back off");
+            } catch (Franchise.Busy expected) {
+                long quiet = Franchise.quietMs();
+                assertTrue("quiet for about 30 s: " + quiet, quiet > 25_000 && quiet <= 30_000);
+            }
+            int hits = a.hits();
+            try {
+                Net.sparql(a.base(), "SELECT * WHERE { ?s ?p ?o }", "text/csv", "test");
+                org.junit.Assert.fail("still quiet");
+            } catch (Franchise.Busy expected) {
+                assertEquals("nothing sent while quiet", hits, a.hits());
+            }
+        } finally {
+            Franchise.quietUntil = 0;
+        }
+    }
+
+    // ---- ChannelLogos compact/matching edge cases ----
+
+    @Test
+    public void channelLogosCompactNormalizesCorrectly() {
+        assertEquals("sky sports f1", ChannelLogos.normalise("UK: SKY SPORTS F1 ᴴᴰ"));
+        assertEquals("cnbc", ChannelLogos.normalise("US | CNBC FHD (backup)"));
+        assertEquals("skysportspl", ChannelLogos.normalise("skysportspl"));
+        assertEquals("skysportsme", ChannelLogos.normalise("skysportsme"));
+        assertEquals("skyf1", ChannelLogos.normalise("skyf1"));
+        assertEquals("skysportsformula1", ChannelLogos.normalise("skysportsformula1"));
+        assertEquals("tntsport1", ChannelLogos.normalise("tntsport1"));
+        assertEquals("btsport1", ChannelLogos.normalise("btsport1"));
+        assertEquals("skysportsf1", ChannelLogos.compact("UK: SKY SPORTS F1"));
+        assertEquals("cnbc", ChannelLogos.compact("US | CNBC FHD"));
+        assertEquals("skysportspremierleague", ChannelLogos.compact("skysportspl"));
+        assertEquals("skysportsmainevent", ChannelLogos.compact("skysportsme"));
+    }
+
+    @Test
+    public void channelLogosLogoScoreValidFormats() {
+        assertEquals(8, ChannelLogos.logoScore("PNG", "", true, 200, 200));   // own logo + inUse + >=128 + PNG
+        assertEquals(6, ChannelLogos.logoScore("PNG", "", false, 200, 200));  // not inUse + >=128 + PNG
+        assertEquals(7, ChannelLogos.logoScore("PNG", "", true, 64, 64));    // inUse + >=128 is false (64<128) + PNG
+        assertEquals(5, ChannelLogos.logoScore("PNG", "", false, 64, 64));   // not inUse + >=128 is false + PNG
+        assertEquals(5, ChannelLogos.logoScore("JPEG", "", false, 128, 64)); // format + width>=128
+        assertEquals(-1, ChannelLogos.logoScore("GIF", "", false, 64, 64));   // invalid format
+        assertEquals(-1, ChannelLogos.logoScore("AVIF", "", false, 64, 64)); // invalid format
+    }
+
+    @Test
+    public void channelLogosSameProviderListed() {
+        assertTrue(ChannelLogos.same("UK: SKY SPORTS F1", "skyf1"));
+        assertTrue(ChannelLogos.same("skysportspl", "Sky Sports Premier League"));
+        assertFalse(ChannelLogos.same("random", "other"));
+        assertFalse(ChannelLogos.same(null, "anything"));
+        assertFalse(ChannelLogos.same("anything", null));
+    }
+
+    // ---- PictureMode LUT/matrix invariants ----
+
+    @Test
+    public void pictureModeClampInvariants() {
+        assertEquals(0f, PictureMode.clamp(-0.5f), 0f);
+        assertEquals(1f, PictureMode.clamp(1.5f), 0f);
+        assertEquals(0.5f, PictureMode.clamp(0.5f), 0f);
+        assertEquals(0f, PictureMode.clamp(0f), 0f);
+    }
+
+    @Test
+    public void pictureModeCurveInvariants() {
+        // Black stays black, white stays white
+        assertEquals(0f, PictureMode.curve(PictureMode.PLAIN, 0f), 0f);
+        assertEquals(1f, PictureMode.curve(PictureMode.PLAIN, 1f), 0f);
+        // Dynamic lift raises dark tones
+        assertTrue(PictureMode.curve(new PictureMode.Look(0.5f, 1f, 0f, 0f, 1f, 1f, 0f), 0.1f) > 0.1f);
+    }
+
+    @Test
+    public void pictureModeMatrixInvariants() {
+        float[] m = PictureMode.matrix(PictureMode.PLAIN);
+        // Identity-like matrix for PLAIN look
+        assertEquals(0.2126f + 0.7152f + 0.0722f, m[0] + m[3] + m[6], 0.001f); // sum of each row should be ~1
+        assertEquals(0.2126f + 0.7152f + 0.0722f, m[1] + m[4] + m[7], 0.001f);
+        assertEquals(0.2126f + 0.7152f + 0.0722f, m[2] + m[5] + m[8], 0.001f);
+    }
+
+    @Test
+    public void pictureModeTableRanges() {
+        byte[] table = PictureMode.table(PictureMode.PLAIN);
+        assertEquals(256, table.length);
+        // For PLAIN (gamma=1, no lift/rolloff/contrast/gain), curve(x) = x, so table[i] = i
+        for (int i = 0; i < 256; i++) {
+            assertEquals(i, table[i] & 0xFF);
+        }
+    }
+
+    @Test
+    public void pictureModeAllowedInvariants() {
+        // HDR disallowed regardless of dimensions
+        assertFalse(PictureMode.allowed(1920, 1080, 6));  // HDR10
+        assertFalse(PictureMode.allowed(1920, 1080, 7));  // HLG
+        // SD allowed
+        assertTrue(PictureMode.allowed(720, 576, 1));     // SD, not HDR
+        // HD allowed
+        assertTrue(PictureMode.allowed(1920, 1080, 1));   // HD, not HDR
+        // Very large disallowed
+        assertFalse(PictureMode.allowed(3840, 2160, 1));  // 4K
+    }
+
+    @Test
+    public void vpnGateAndWatcherInvariants() {
+        assertTrue(Vpn.required("com.netflix.ninja"));
+        assertFalse(Vpn.required("com.amazon.firetv.youtube"));
+        assertFalse(Vpn.required(null));
+
+        assertTrue(Vpn.tunnelName("tun0"));
+        assertTrue(Vpn.tunnelName("wg0"));
+        assertTrue(Vpn.tunnelName("ppp0"));
+        assertFalse(Vpn.tunnelName("tunl0"));
+        assertFalse(Vpn.tunnelName("wlan0"));
+        assertFalse(Vpn.tunnelName(null));
+
+        // Surfshark Kill Switch disconnected sinkhole (10.0.0.2/32) must NOT count as VPN connected
+        assertFalse(Vpn.realTunnelIpv4("10.0.0.2", 32));
+        assertFalse(Vpn.realTunnelIpv4("127.0.0.1", 8));
+        assertTrue(Vpn.realTunnelIpv4("10.14.0.2", 16));
+        assertTrue(Vpn.realTunnelIpv4("10.8.0.6", 24));
+
+        assertTrue(HomeWatchService.netflixLine("I/ActivityManager(  541): START u0 {act=android.intent.action.MAIN cmp=com.netflix.ninja/.MainActivity} from uid 1000"));
+        assertFalse(HomeWatchService.netflixLine("I/ActivityManager(  541): START u0 {act=android.intent.action.MAIN cmp=com.amazon.firetv.youtube/.MainActivity} from uid 1000"));
+
+        assertTrue(ShellMain.allowedStart("com.surfshark.vpnclient.android/.StartActivity"));
+        assertTrue(ShellMain.allowedStart("com.netflix.ninja/.MainActivity"));
+        assertFalse(ShellMain.allowedStart("com.android.settings/.Settings"));
+        assertFalse(ShellMain.allowedStart("com.netflix.ninja/.MainActivity; reboot"));
+        assertFalse(ShellMain.allowedStart(null));
+    }
 }

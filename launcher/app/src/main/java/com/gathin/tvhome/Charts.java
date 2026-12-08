@@ -7,9 +7,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -500,17 +498,18 @@ final class Charts {
         String search = "https://www.youtube.com/results?search_query=";
         try {
             search += java.net.URLEncoder.encode(words, "UTF-8");
-            HttpURLConnection c = (HttpURLConnection) new URL(search).openConnection();
+            java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+            headers.put("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                    + "(KHTML, like Gecko) Chrome/120.0 Safari/537.36");
+            headers.put("Accept-Language", "en-US");
+            HttpURLConnection c = Net.open(search, 8000, 10000, headers, null, false);
             try {
-                c.setConnectTimeout(8000);
-                c.setReadTimeout(10000);
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                        + "(KHTML, like Gecko) Chrome/120.0 Safari/537.36");
-                c.setRequestProperty("Accept-Language", "en-US");
                 try (InputStream in = c.getInputStream()) {
                     StringBuilder tail = new StringBuilder();
                     byte[] b = new byte[16384];
-                    for (int n; (n = in.read(b)) > 0; ) {
+                    int total = 0;
+                    for (int n; (n = in.read(b)) > 0 && total < 4 * 1024 * 1024; ) {
+                        total += n;
                         tail.append(new String(b, 0, n, StandardCharsets.ISO_8859_1));
                         java.util.regex.Matcher m = VIDEO.matcher(tail);
                         if (m.find()) return "https://www.youtube.com/watch?v=" + m.group(1);
@@ -746,31 +745,18 @@ final class Charts {
         StringBuilder values = new StringBuilder();
         for (String id : ids) values.append(" \"").append(id).append('"');
         String sparql = "SELECT ?imdb ?code WHERE { VALUES ?imdb {" + values + " } ?f wdt:P345 ?imdb; wdt:P364 ?l. ?l wdt:P218 ?code. }";
-        HttpURLConnection c = (HttpURLConnection) new URL("https://query.wikidata.org/sparql?query="
-                + java.net.URLEncoder.encode(sparql, "UTF-8")).openConnection();
-        try {
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(12000);
-            c.setRequestProperty("Accept", "application/sparql-results+json");
-            // Wikidata asks every program to say what it is; nothing about the viewer is sent.
-            c.setRequestProperty("User-Agent", "tvhome-launcher/2.0 (Android TV home screen; looks up the language of films)");
-            c.setUseCaches(true);           // a public question: may be answered from the web cache (Kit.netCache)
-            Franchise.busy(c);                      // 429: quiet for a while, shared with the other Wikidata lookups
-            JSONArray rows;
-            try (InputStream in = c.getInputStream()) {
-                rows = new JSONObject(new String(Kit.readAll(in, 2_000_000), "UTF-8")).getJSONObject("results").getJSONArray("bindings");
-            }
-            Map<String, List<String>> out = new HashMap<>();
-            for (int i = 0; i < rows.length(); i++) {
-                JSONObject r = rows.getJSONObject(i);
-                String id = r.getJSONObject("imdb").optString("value");
-                if (!out.containsKey(id)) out.put(id, new ArrayList<String>());
-                out.get(id).add(r.getJSONObject("code").optString("value"));
-            }
-            return out;
-        } finally {
-            c.disconnect();
+        // Wikidata asks every program to say what it is; nothing about the viewer is sent.
+        String body = Net.sparql(sparql, "application/sparql-results+json",
+                "tvhome-launcher/2.0 (Android TV home screen; looks up the language of films)");
+        JSONArray rows = new JSONObject(body).getJSONObject("results").getJSONArray("bindings");
+        Map<String, List<String>> out = new HashMap<>();
+        for (int i = 0; i < rows.length(); i++) {
+            JSONObject r = rows.getJSONObject(i);
+            String id = r.getJSONObject("imdb").optString("value");
+            if (!out.containsKey(id)) out.put(id, new ArrayList<String>());
+            out.get(id).add(r.getJSONObject("code").optString("value"));
         }
+        return out;
     }
 
     /** True when two lists of languages are the same ones in the same order. */
@@ -1994,22 +1980,10 @@ final class Charts {
     }
 
     private static String post(String address, String body) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        try {
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(15000);
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", "application/json");
-            c.setRequestProperty("User-Agent", "Mozilla/5.0");
-            try (OutputStream o = c.getOutputStream()) {
-                o.write(body.getBytes(StandardCharsets.UTF_8));
-            }
-            try (InputStream in = c.getInputStream()) {
-                return new String(Kit.readCapped(in, 8_000_000), "UTF-8");   // a list page is well under 1 MB
-            }
-        } finally {
-            c.disconnect();
-        }
+        java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+        headers.put("Content-Type", "application/json");
+        headers.put("User-Agent", "Mozilla/5.0");
+        return Net.postString(address, 10000, 15000, 4 * 1024 * 1024, headers, body, false);
     }
 
     private static void save(SharedPreferences p, String who) {

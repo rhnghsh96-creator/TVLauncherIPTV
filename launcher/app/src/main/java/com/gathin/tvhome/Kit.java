@@ -214,24 +214,16 @@ final class Kit {
     /** As above; `cache`: the answer may come from, and goes to, the stick's web cache (see netCache). */
     static java.net.HttpURLConnection openPicture(String address, int connectMs, int readMs, String agent, String trusted,
                                                   boolean cache) throws IOException {
-        java.net.URL url = new java.net.URL(address);
-        for (int hop = 0; hop < 5; hop++) {
-            String scheme = url.getProtocol();
-            if (!"http".equals(scheme) && !"https".equals(scheme)) throw new IOException("not a web address");
-            if (!url.getHost().equalsIgnoreCase(trusted == null ? "" : trusted) && homeHost(url.getHost())) throw new IOException("home network address");
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) url.openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setUseCaches(cache);
-            c.setConnectTimeout(connectMs);
-            c.setReadTimeout(readMs);
-            if (agent != null) c.setRequestProperty("User-Agent", agent);
-            int code = c.getResponseCode();
-            String next = code >= 300 && code < 400 ? c.getHeaderField("Location") : null;
-            if (next == null) return c;
-            c.disconnect();
-            url = new java.net.URL(url, next);
+        java.util.Map<String, String> headers = null;
+        if (agent != null) {
+            headers = new java.util.HashMap<>();
+            headers.put("User-Agent", agent);
         }
-        throw new IOException("too many redirects");
+        final String only = trusted == null ? "" : trusted;
+        return Net.open(address, connectMs, readMs, headers, null, cache, url -> {
+            if (!url.getHost().equalsIgnoreCase(only) && homeHost(url.getHost()))
+                throw new IOException("home network address");
+        });
     }
 
     /**

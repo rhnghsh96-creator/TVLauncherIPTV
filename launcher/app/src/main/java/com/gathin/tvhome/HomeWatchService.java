@@ -108,6 +108,14 @@ public class HomeWatchService extends Service {
                 BufferedReader in = new BufferedReader(new InputStreamReader(logcat.getInputStream()));
                 String line;
                 while (running && (line = in.readLine()) != null) {
+                    if (netflixLine(line) && !Vpn.on(this)) {
+                        // Physical Netflix remote button (or Alexa/system) while VPN is off: halt Netflix and open VPN first.
+                        Log.i("TvHomeCmd", "block-netflix");
+                        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                        if (am != null) am.killBackgroundProcesses("com.netflix.ninja");
+                        Vpn.interceptExternalNetflix(this);
+                        continue;
+                    }
                     if (homeLine(line)) {
                         // Ask for the launcher at once. Android holds activity starts from background apps for
                         // 5 seconds after Home, but only once Amazon's home screen has finished coming forward;
@@ -142,6 +150,10 @@ public class HomeWatchService extends Service {
      * The line ActivityManager writes when the Home key (uid 1000, the system) starts Amazon's home screen: the plain
      * MAIN + HOME start, with HOME its only category. Amazon's launcher starting itself has its own uid.
      */
+    static boolean netflixLine(String line) {
+        return line != null && line.contains("START u0") && line.contains("com.netflix.ninja");
+    }
+
     static boolean homeLine(String line) {
         return line.contains("START u0")
                 && line.contains("act=android.intent.action.MAIN")

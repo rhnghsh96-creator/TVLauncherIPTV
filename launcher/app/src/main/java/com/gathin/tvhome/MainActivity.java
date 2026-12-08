@@ -490,6 +490,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             picker.show(false);
         }
         resumed = true;
+        String unstarted = Vpn.cancelIfReturnedWithoutVpn(this);
+        if (unstarted != null) notice("VPN is not connected — " + unstarted + " stayed closed");
         if (Profiles.entering) {             // a profile was just chosen: arrive, do not just appear
             Profiles.entering = false;
             arrive(true);
@@ -557,7 +559,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onStop() {
         super.onStop();
         sheet.dismissNow();
-        closeVpnAsk();
         if (!today.stayOpen) today.dismissNow();
         else leftForApp = System.currentTimeMillis();   // an app opened from Watch Next is in front now
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
@@ -674,7 +675,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (search.isOpen()) search.close();
             // The quick menu goes whatever is under it (a search result's menu outlives a page that is not open).
             if (today != null) today.closeQuick();
-            closeVpnAsk();
             if (sheet != null && sheet.isOpen()) sheet.close();
             if (today != null && today.isOpen() && !backToPage) today.close();
             if (editMode) stopEdit();
@@ -1713,8 +1713,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void setQuiet(boolean quiet) {
         // Not under Search either: its keys never reach armQuiet (they go to the pane first), so the screen went quiet
         // while someone typed, and the first key after closing it only woke the screen. The VPN question is the same.
-        if (quiet && (!resumed || editMode || sheet.isOpen() || today.isOpen() || picker.isOpen() || search.isOpen()
-                || vpnAsk != null)) {
+        if (quiet && (!resumed || editMode || sheet.isOpen() || today.isOpen() || picker.isOpen() || search.isOpen())) {
             armQuiet();
             return;
         }
@@ -1739,7 +1738,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         UiAudit.move(this, event, sheet == null || !sheet.isOpen());   // no words from the sheet: its rows name the weather place and saved keywords          // notes any odd jump of the selector in the log
-        if (vpnAsk != null) return vpnKey(event);
         if (search.isOpen()) return search.onKey(event);
         if (picker.isOpen()) return picker.onKey(event);
         if (today.isOpen() && !sheet.isOpen()) return today.onKey(event);
@@ -1763,21 +1761,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- apps that should only be used with the VPN on --------------------------------------------------------
 
-    /** The owner does not want these used without the VPN: opening one while it is off asks first. */
-    static final java.util.Set<String> NEEDS_VPN = new java.util.HashSet<>(java.util.Arrays.asList("com.netflix.ninja"));
+    /** Apps that must never open without an active VPN tunnel: Surfshark/NordVPN opens first, then the app follows. */
+    static final java.util.Set<String> NEEDS_VPN = Vpn.REQUIRED;
 
-    private View vpnAsk;
-    private final java.util.List<TextView> vpnButtons = new java.util.ArrayList<>();
-    private int vpnAt;
-    private Runnable vpnGo;
-
-    /** Runs `go` at once, or, for an app in NEEDS_VPN while no VPN is connected, asks first. */
+    /** Runs `go` at once when VPN is up (or not needed), else connects VPN first and runs `go` only once connected. */
     void vpnGate(String pkg, String name, Runnable go) {
-        if (pkg == null || !NEEDS_VPN.contains(pkg) || Vpn.on(this)) {
-            go.run();
-            return;
-        }
-        showVpnAsk(name == null || name.isEmpty() ? "this app" : name, go);
+        Vpn.gate(this, pkg, name, false, go);
     }
 
     /** The package an intent would open, or null. */
@@ -1787,114 +1776,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (i.getPackage() != null) return i.getPackage();
         android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, 0);
         return r == null || r.activityInfo == null ? null : r.activityInfo.packageName;
-    }
-
-    private void showVpnAsk(String name, Runnable go) {
-        final ViewGroup content = findViewById(android.R.id.content);
-        FrameLayout layer = new FrameLayout(this);
-        layer.setBackgroundColor(0xB3050608);
-        layer.setClickable(true);
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding((int) (34 * density), (int) (28 * density), (int) (34 * density), (int) (28 * density));
-        panel.setBackground(Frost.panel(panel, 28 * density));
-        ImageView shield = new ImageView(this);
-        shield.setImageResource(R.drawable.ms_vpn);
-        shield.setColorFilter(0xFFFF6961);
-        panel.addView(shield, new LinearLayout.LayoutParams((int) (40 * density), (int) (40 * density)));
-        TextView title = new TextView(this);
-        title.setText("The VPN is off");
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 26);
-        title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        title.setPadding(0, (int) (14 * density), 0, 0);
-        panel.addView(title);
-        TextView say = new TextView(this);
-        say.setText("Are you sure you want to open " + name + " without it? Turn the VPN on first to watch with it.");
-        say.setTextColor(0xD9FFFFFF);
-        say.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
-        say.setLineSpacing(0f, 1.25f);
-        say.setPadding(0, (int) (8 * density), 0, (int) (22 * density));
-        panel.addView(say, new LinearLayout.LayoutParams((int) (470 * density), -2));
-        LinearLayout row = new LinearLayout(this);
-        vpnButtons.clear();
-        String[] words = {"Turn on the VPN", "Open " + name + " anyway", "Cancel"};
-        for (int i = 0; i < words.length; i++) {
-            TextView b = new TextView(this);
-            b.setText(words[i]);
-            b.setTextColor(i == 1 ? 0xFFFF8A80 : 0xFFFFFFFF);         // going on without it is the one in red
-            b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
-            b.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-            b.setSingleLine(true);
-            b.setGravity(Gravity.CENTER);
-            b.setPadding((int) (22 * density), (int) (11 * density), (int) (22 * density), (int) (11 * density));
-            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
-            bl.setMarginEnd((int) (12 * density));
-            row.addView(b, bl);
-            vpnButtons.add(b);
-        }
-        panel.addView(row);
-        layer.addView(panel, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        content.addView(layer, new FrameLayout.LayoutParams(-1, -1));
-        vpnAsk = layer;
-        vpnGo = go;
-        vpnAt = 0;                                   // the safe choice first
-        paintVpnAsk();
-        layer.setAlpha(0f);
-        panel.setScaleX(0.96f);
-        panel.setScaleY(0.96f);
-        layer.animate().alpha(1f).setDuration(Ui.REVEAL_MS).start();
-        panel.animate().scaleX(1f).scaleY(1f).setDuration(Ui.MOVE_MS).setInterpolator(new DecelerateInterpolator(2f)).start();
-    }
-
-    private void paintVpnAsk() {
-        for (int i = 0; i < vpnButtons.size(); i++) {
-            TextView b = vpnButtons.get(i);
-            b.setBackground(Frost.glass(b, -1, i == vpnAt, Ui.FOCUS));
-            b.animate().scaleX(i == vpnAt ? 1.05f : 1f).scaleY(i == vpnAt ? 1.05f : 1f).setDuration(Ui.FOCUS_MS).start();
-        }
-    }
-
-    private void closeVpnAsk() {
-        if (vpnAsk == null) return;
-        ((ViewGroup) findViewById(android.R.id.content)).removeView(vpnAsk);
-        vpnAsk = null;
-        vpnButtons.clear();
-        vpnGo = null;
-    }
-
-    /** Every key while the VPN question is up: Left and Right choose, OK does it, Back cancels. */
-    private boolean vpnKey(KeyEvent e) {
-        if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() > 0) return true;
-        switch (e.getKeyCode()) {
-            case KeyEvent.KEYCODE_DPAD_LEFT:
-                vpnAt = Math.max(0, vpnAt - 1);
-                paintVpnAsk();
-                break;
-            case KeyEvent.KEYCODE_DPAD_RIGHT:
-                vpnAt = Math.min(vpnButtons.size() - 1, vpnAt + 1);
-                paintVpnAsk();
-                break;
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER: {
-                int at = vpnAt;
-                Runnable go = vpnGo;
-                closeVpnAsk();
-                if (at == 0) {
-                    Intent vpn = null;
-                    for (String[] app : Vpn.APPS) if (vpn == null) vpn = Vpn.launch(this, app);
-                    if (vpn != null) open(vpn);
-                    else notice("No VPN app is on this TV");
-                } else if (at == 1 && go != null) go.run();
-                break;
-            }
-            case KeyEvent.KEYCODE_BACK:
-                closeVpnAsk();
-                break;
-            default:
-                break;
-        }
-        return true;
     }
 
     /** Re-picks text colours and the frosted-glass backdrop for whatever fills the screen now. */
@@ -2216,7 +2097,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnWifi.setText(text);
     }
 
-    void open(Intent i) {
+    void open(final Intent i) {
+        final String pkg = packageOf(i);
+        if (Vpn.required(pkg) && !Vpn.on(this)) {
+            Vpn.connectThen(this, pkg, "Netflix", false, () -> openDirect(i));
+            return;
+        }
+        openDirect(i);
+    }
+
+    private void openDirect(Intent i) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(i);

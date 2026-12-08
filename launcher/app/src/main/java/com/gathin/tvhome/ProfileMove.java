@@ -96,7 +96,10 @@ final class ProfileMove {
         }
         if (!tmp.renameTo(out)) {
             out.delete();
-            if (!tmp.renameTo(out)) throw new java.io.IOException("rename");
+            if (!tmp.renameTo(out)) {
+                tmp.delete();                            // cleanup leftover .part on failure
+                throw new java.io.IOException("rename");
+            }
         }
     }
 

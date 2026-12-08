@@ -573,6 +573,9 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
                 .setComponent(e.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
         try {
+            if (!MainActivity.resumed && Vpn.required(e.pkg) && e.component != null) {
+                android.util.Log.i("TvHomeCmd", "start-cmp:" + e.component.flattenToShortString());
+            }
             ctx.startActivity(i);
             // Most recently used first, for the Recent row (the app switcher) and the Resume button.
             android.content.SharedPreferences sp = Profiles.prefs(ctx);

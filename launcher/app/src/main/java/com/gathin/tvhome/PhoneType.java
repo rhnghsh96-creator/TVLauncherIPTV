@@ -437,6 +437,8 @@ final class PhoneType {
         View code;
         Application.ActivityLifecycleCallbacks watch;
         boolean ended;
+        // Limit concurrent call handlers to CALLERS (4) to prevent unbounded thread spawning.
+        final java.util.concurrent.Semaphore handlerSemaphore = new java.util.concurrent.Semaphore(CALLERS, true);
 
         Session(Activity a, String title, Box[] boxes, Runnable then) {
             this.a = a;
@@ -451,6 +453,11 @@ final class PhoneType {
         }
 
         void begin() {
+            // Idempotent: unregister any previously registered callbacks first.
+            if (watch != null) {
+                a.getApplication().unregisterActivityLifecycleCallbacks(watch);
+                watch = null;
+            }
             InterfaceAddress lan = lanAddress();
             String link = null;
             if (lan != null) {
@@ -530,7 +537,7 @@ final class PhoneType {
                         break;
                     }
                     boolean home = lanPeer(s.getInetAddress().getAddress(), tv, prefix);
-                    if (!home || busy.get() >= CALLERS) {
+                    if (!home || !handlerSemaphore.tryAcquire()) {
                         if (!home) refused.incrementAndGet();
                         closeQuietly(s);                                 // not even an answer for a stranger
                         continue;
@@ -559,6 +566,7 @@ final class PhoneType {
                         } finally {
                             closeQuietly(s);
                             busy.decrementAndGet();
+                            handlerSemaphore.release();
                         }
                     }, "phone-type-call");
                     call.setDaemon(true);
@@ -614,7 +622,10 @@ final class PhoneType {
             ended = true;
             closeServer();
             main.removeCallbacksAndMessages(null);
-            if (watch != null) a.getApplication().unregisterActivityLifecycleCallbacks(watch);
+            if (watch != null) {
+                a.getApplication().unregisterActivityLifecycleCallbacks(watch);
+                watch = null;
+            }
             if (dialog != null && dialog.isShowing()) {
                 try {
                     dialog.dismiss();

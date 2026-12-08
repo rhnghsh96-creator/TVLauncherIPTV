@@ -8,10 +8,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
@@ -167,47 +164,36 @@ final class OpenSubs {
     }
 
     private static String call(Context c, String method, String address, String json) throws Exception {
-        HttpURLConnection h = (HttpURLConnection) new URL(address).openConnection();
-        h.setConnectTimeout(10_000);
-        h.setReadTimeout(15_000);
-        h.setRequestMethod(method);
-        h.setRequestProperty("Api-Key", prefs(c).getString("os_key", "").trim());
-        h.setRequestProperty("User-Agent", AGENT);
-        h.setRequestProperty("Accept", "application/json");
+        java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+        headers.put("Api-Key", prefs(c).getString("os_key", "").trim());
+        headers.put("User-Agent", AGENT);
+        headers.put("Accept", "application/json");
+        byte[] body = null;
         if (json != null) {
-            h.setDoOutput(true);
-            h.setRequestProperty("Content-Type", "application/json");
-            try (OutputStream o = h.getOutputStream()) {
-                o.write(json.getBytes("UTF-8"));
-            }
+            headers.put("Content-Type", "application/json");
+            body = json.getBytes("UTF-8");
+        } else if ("POST".equalsIgnoreCase(method)) {
+            body = new byte[0];                 // a POST with nothing to say is still a POST
         }
-        int code = h.getResponseCode();
-        InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
-        String body = in == null ? "" : new String(Kit.readAll(in, 5_000_000), "UTF-8");
-        h.disconnect();
-        if (code == 401 || code == 403) throw new Exception("OpenSubtitles did not accept this key");
-        if (code == 406 || code == 429) {
+        Net.Reply r = Net.call(address, 10_000, 15_000, 5_000_000, headers, body, false);
+        String reply = new String(r.body, "UTF-8");
+        if (r.code == 401 || r.code == 403) throw new Exception("OpenSubtitles did not accept this key");
+        if (r.code == 406 || r.code == 429) {
             String why = "";
             try {
-                why = new JSONObject(body).optString("message", "");
+                why = new JSONObject(reply).optString("message", "");
             } catch (Exception ignored) {
             }
             throw new Exception(why.isEmpty() ? "Today's subtitle downloads are used up" : why);
         }
-        if (code >= 400) throw new Exception("OpenSubtitles answered " + code);
-        return body;
+        if (r.code >= 400) throw new Exception("OpenSubtitles answered " + r.code);
+        return reply;
     }
 
     private static byte[] get(String address) throws Exception {
-        HttpURLConnection h = (HttpURLConnection) new URL(address).openConnection();
-        h.setConnectTimeout(10_000);
-        h.setReadTimeout(20_000);
-        h.setRequestProperty("User-Agent", AGENT);
-        try (InputStream in = h.getInputStream()) {
-            return Kit.readAll(in, 5_000_000);
-        } finally {
-            h.disconnect();
-        }
+        java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+        headers.put("User-Agent", AGENT);
+        return Net.getBytes(address, 10_000, 20_000, 5_000_000, headers, false);
     }
 
     /** The two-letter code OpenSubtitles uses for a language name or code ("english" → "en"). */

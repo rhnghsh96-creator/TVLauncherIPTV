@@ -825,12 +825,10 @@ final class Xtream {
 
     // ---- plumbing --------------------------------------------------------------------------------------
 
-    private static HttpURLConnection open(String address) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(60000);
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 7.1) tvhome-iptv");
-        return c;
+    private static java.util.Map<String, String> headers() {
+        java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+        headers.put("User-Agent", "Mozilla/5.0 (Linux; Android 7.1) tvhome-iptv");
+        return headers;
     }
 
     /**
@@ -844,18 +842,12 @@ final class Xtream {
     }
 
     private static String text(String address, int connectMs) throws Exception {
-        HttpURLConnection c = open(address);
-        c.setConnectTimeout(connectMs);
-        try (InputStream in = c.getInputStream()) {
-            return new String(Kit.readCapped(in, TEXT_CAP), "UTF-8");
-        } finally {
-            c.disconnect();
-        }
+        return Net.getString(address, connectMs, 60000, TEXT_CAP, headers(), false);
     }
 
     /** Saves a reply straight to disk (lists can be many megabytes). */
     private static void save(String address, File to) throws Exception {
-        HttpURLConnection c = open(address);
+        HttpURLConnection c = Net.open(address, 15000, 60000, headers(), null, false);
         try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(to)) {
             byte[] b = new byte[65536];
             for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);

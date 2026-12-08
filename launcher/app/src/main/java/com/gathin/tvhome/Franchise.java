@@ -6,10 +6,7 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -655,23 +652,8 @@ final class Franchise {
     }
 
     private static String ask(String sparql) throws Exception {
-        if (quietMs() > 0) throw new Busy();     // Wikidata asked for quiet (here or in Connections): nothing sent
-        HttpURLConnection c = (HttpURLConnection) new URL("https://query.wikidata.org/sparql?query="
-                + URLEncoder.encode(sparql, "UTF-8")).openConnection();
-        try {
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(12000);
-            c.setRequestProperty("Accept", "text/csv");
-            // Wikidata asks every program to say what it is; nothing about the viewer is sent.
-            c.setRequestProperty("User-Agent", "tvhome-launcher/2.0 (Android TV home screen; looks up film series and studios)");
-            c.setUseCaches(true);           // a public question: may be answered from the web cache (Kit.netCache)
-            busy(c);
-            try (InputStream in = c.getInputStream()) {
-                return new String(Kit.readAll(in, 2_000_000), "UTF-8");
-            }
-        } finally {
-            c.disconnect();
-        }
+        return Net.sparql(sparql, "text/csv",
+                "tvhome-launcher/2.0 (Android TV home screen; looks up film series and studios)");
     }
 
     // ---- kept answers -----------------------------------------------------------------------------------------

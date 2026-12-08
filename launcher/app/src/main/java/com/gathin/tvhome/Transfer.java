@@ -521,8 +521,9 @@ final class Transfer {
         final String host = hostOf(code, mine);
         if (host == null) return "That is not a code a TV shows. Check the eleven digits.";
         if (host.equals(mine)) return "That is this TV's own code. Enter the code the other TV shows.";
-        Socket s = new Socket();
+        Socket s = null;
         try {
+            s = new Socket();
             s.connect(new InetSocketAddress(host, PORT), 3000);
             s.setSoTimeout(20000);
             // Buffered, so each piece leaves whole, not a byte at a time.
@@ -533,16 +534,27 @@ final class Transfer {
                     : "The other TV did not accept it. Check the code and try again.";
         } catch (java.net.SocketTimeoutException | java.net.ConnectException e) {
             // Connected and then no answer: a TV is there, busy with an earlier caller (up to 15 s) or gone quiet.
-            if (s.isConnected()) return "The other TV is busy. Wait a moment and try again.";
+            if (s != null && s.isConnected()) return "The other TV is busy. Wait a moment and try again.";
             return "No TV is waiting at that code. Open its receive screen first, on the same Wi-Fi.";
         } catch (Exception e) {
             Log.w(TAG, "send: " + e.getClass().getSimpleName());
             return "The other TV stopped answering. Open its receive screen again and use its new code.";
         } finally {
-            try {
-                s.close();
-            } catch (Exception ignored) {
-            }
+            closeQuietly(s);
+        }
+    }
+
+    private static void closeQuietly(java.io.Closeable s) {
+        try {
+            s.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void closeQuietly(Socket s) {
+        try {
+            s.close();
+        } catch (Exception ignored) {
         }
     }
 }
