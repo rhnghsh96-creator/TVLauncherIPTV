@@ -8,6 +8,7 @@
     <!-- Starting dock, in this order. After that the dock is edited on the TV (hold OK or press Menu on an app)
          and saved on the device. Missing apps are skipped. -->
     <string-array name="dock_apps">
+        <item>com.gathin.tvhome</item>            <!-- Stage, this app's own IPTV player: first, as it is the reason most people install this -->
         <item>com.netflix.ninja</item>            <!-- Netflix -->
         <item>com.amazon.firebat</item>           <!-- Prime Video -->
         <item>com.amazon.firetv.youtube</item>    <!-- YouTube -->

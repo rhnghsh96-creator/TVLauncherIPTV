@@ -818,6 +818,41 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Everything below is for testing from a computer, and only through the Hooks door.
         if (!Kit.fromAdb(intent, HOOKS)) return;
         if (intent.getBooleanExtra("edit", false)) grid.postDelayed(this::startEdit, 400);
+        // For README screenshots, with nothing of the household's in them:
+        //   --es demoprofile Alex   adds a grown-up's profile of that name (if missing) and switches to it
+        //   --es demoplace Name     the weather line names this place until the app restarts (the setting is kept)
+        //   --es demoend Alex       back to the main profile, and that profile removed with all it saved
+        final String demoName = intent.getStringExtra("demoprofile");
+        if (demoName != null) grid.postDelayed(() -> {
+            String id = null;
+            for (String[] p : Profiles.all(this)) if (p[1].equals(demoName)) id = p[0];
+            if (id == null) {
+                String[] made = Profiles.add(this, demoName, "", false);
+                if (made == null) return;
+                id = made[0];
+            }
+            if (picker.isOpen()) picker.close();
+            Profiles.switchTo(this, id);
+        }, 300);
+        final String demoPlace = intent.getStringExtra("demoplace");
+        if (demoPlace != null) {
+            Weather.demoPlace = demoPlace;
+            grid.postDelayed(weather::refreshLine, 300);
+        }
+        final String demoEnd = intent.getStringExtra("demoend");
+        if (demoEnd != null) grid.postDelayed(() -> {
+            for (String[] p : Profiles.all(this)) {
+                if (!p[1].equals(demoEnd) || Profiles.isMain(p)) continue;
+                final String id = p[0];
+                if (Profiles.still(this, id)) {
+                    getSharedPreferences(Profiles.GLOBAL, MODE_PRIVATE).edit().putString("profile", "main").commit();
+                }
+                Profiles.remove(this, id);
+                Weather.demoPlace = null;
+                Profiles.switchTo(this, "main");
+                return;
+            }
+        }, 300);
         // For quick screenshots of the newer screens:
         //   --ez extraspage true        Settings → More (the switches, and THIS APP at the end)
         //   --es profilepage ID         a profile's page (a child's has Bedtime); "kid": the first child's

@@ -10,6 +10,14 @@ a switch to a backup stream when a channel fails, and live games matched to thei
 If you don't, everything else still works: a calm home screen with no ads, **Encore** recommendations, **Sports**
 scores for your teams, weather, profiles for everyone in the house, and the apps you already use.
 
+![Home: the clock, weather and a dock of apps, with Stage selected](docs/screen-home.jpg)
+
+| Control Center | Encore |
+|---|---|
+| ![Control Center: sleep timer, night dim, VPN, profiles, settings](docs/screen-control.jpg) | ![Encore: recommendations from IMDb's top lists, on any service](docs/screen-encore.jpg) |
+
+Before and after, on a Fire TV Edition set:
+
 ![Fire TV home screen with ads (top) and TV Home (bottom)](docs/firetv-home-before-after.jpg)
 
 **Bring your own subscription.** The app comes with no channels, playlists or accounts, and none are sold or

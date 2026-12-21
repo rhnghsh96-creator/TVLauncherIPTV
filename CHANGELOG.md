@@ -15,6 +15,7 @@ Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the
 - **One build for everyone.** The published build carries no names, photos or places. A TV that had a personal
   build keeps its profiles, photos, teams, weather place and IPTV sign-in when it updates to this one.
 - **Fire TV's own home** in Settings: opens Amazon's home screen; the Home button brings TV Home back.
+- **Stage is first in the dock** for new profiles and new installs (it wasn't in the starting dock at all).
 - **Resume** just says Resume; the title and time left show under it when you move onto it.
 - **Safe mode.** Three crashes within ten minutes and Home opens a plain recovery screen: check for an update, send
   the problem report, open Fire TV's own home, or try again. A bad update can't lock a TV out.

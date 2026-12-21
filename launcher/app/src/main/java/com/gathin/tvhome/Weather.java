@@ -433,7 +433,11 @@ final class Weather {
         return prefs().getInt("wx_lo", 0);
     }
 
+    /** For README screenshots only (set over adb): the place the line under the clock names, until the app restarts. */
+    static String demoPlace;
+
     String place() {
+        if (demoPlace != null) return demoPlace;
         return prefs().getString("loc_name", "");
     }
 
@@ -633,6 +637,10 @@ final class Weather {
 
     /** Saved weather older than this is not shown under the clock: a temperature from last night reads as now. */
     private static final long SHOW_AGE_MS = 3 * 60 * 60_000L;
+
+    void refreshLine() {
+        showSaved();
+    }
 
     private void showSaved() {
         // Offline for hours, each failed try comes back here: the old line goes rather than stand as today's.
