@@ -1,0 +1,40 @@
+k,v,name,n,oi,od,x
+faces,http://www.wikidata.org/entity/Q19570,The Good Wife,3,tt1442462,2009-09-22T00:00:00Z,453
+writer,http://www.wikidata.org/entity/Q78491,Stefan Zweig,13,,,
+best,http://www.wikidata.org/entity/Q78491,Stefan Zweig,,tt1555069,,"Mary, Queen of Scots"
+best,http://www.wikidata.org/entity/Q78491,Stefan Zweig,,tt2191082,,A Promise
+best,http://www.wikidata.org/entity/Q108139,Carl Woebcken,,tt0993842,,Hanna
+faces,http://www.wikidata.org/entity/Q217112,Moonrise Kingdom,10,tt1748122,2012-05-16T00:00:00Z,15
+faces,http://www.wikidata.org/entity/Q153723,Inglourious Basterds,3,tt0361748,2009-05-20T00:00:00Z,52
+best,http://www.wikidata.org/entity/Q461529,Scott Rudin,,tt0477348,,No Country for Old Men
+faces,http://www.wikidata.org/entity/Q694140,Michael Clayton,3,tt0465538,2007-01-01T00:00:00Z,28
+writer,http://www.wikidata.org/entity/Q223687,Wes Anderson,20,,,
+auteur,http://www.wikidata.org/entity/Q223687,Wes Anderson,,,,
+best,http://www.wikidata.org/entity/Q223687,Wes Anderson,,tt0432283,,Fantastic Mr. Fox
+best,http://www.wikidata.org/entity/Q223687,Wes Anderson,,tt0432283,,Fantastic Mr. Fox
+best,http://www.wikidata.org/entity/Q223687,Wes Anderson,,tt2278388,,The Grand Budapest Hotel
+best,http://www.wikidata.org/entity/Q223687,Wes Anderson,,tt2278388,,The Grand Budapest Hotel
+composer,http://www.wikidata.org/entity/Q313362,Alexandre Desplat,167,,,
+faces,http://www.wikidata.org/entity/Q18516636,"Hail, Caesar!",3,tt0475290,2016-02-01T00:00:00Z,37
+faces,http://www.wikidata.org/entity/Q59551547,The French Dispatch,14,tt8847712,2021-07-12T00:00:00Z,38
+faces,http://www.wikidata.org/entity/Q206124,Midnight in Paris,3,tt1605783,2011-05-11T00:00:00Z,34
+faces,http://www.wikidata.org/entity/Q566440,Wolffs Revier,3,tt0106178,1992-09-17T00:00:00Z,465
+faces,http://www.wikidata.org/entity/Q658944,The Darjeeling Limited,6,tt0838221,2007-01-01T00:00:00Z,13
+best,http://www.wikidata.org/entity/Q1084849,Christoph Fisser,,tt0993842,,Hanna
+faces,http://www.wikidata.org/entity/Q1151947,The Life Aquatic with Steve Zissou,5,tt0362270,2004-01-01T00:00:00Z,18
+best,http://www.wikidata.org/entity/Q1525056,Henning Molfenter,,tt0370263,,Alien vs. Predator
+self,http://www.wikidata.org/entity/Q3521099,The Grand Budapest Hotel,,,2014-02-06T00:00:00Z,48
+lang,http://www.wikidata.org/entity/Q3521099,The Grand Budapest Hotel,,,,Q1860
+writer,http://www.wikidata.org/entity/Q5933988,Hugo Guinness,1,,,
+best,http://www.wikidata.org/entity/Q7615005,Steven Rales,,tt1748122,,Moonrise Kingdom
+faces,http://www.wikidata.org/entity/Q9125658,Red Dragon,3,tt0289765,2002-01-01T00:00:00Z,33
+faces,http://www.wikidata.org/entity/Q14511981,The Book Thief,3,tt0816442,2013-10-03T00:00:00Z,30
+best,http://www.wikidata.org/entity/Q19560324,Jeremy Dawson,,tt5104604,,Isle of Dogs
+faces,http://www.wikidata.org/entity/Q19839849,Alone in Berlin,3,tt3026488,2016-02-15T00:00:00Z,36
+faces,http://www.wikidata.org/entity/Q21581258,Motherless Brooklyn,3,tt0385887,2019-01-01T00:00:00Z,14
+faces,http://www.wikidata.org/entity/Q27431252,Alles muss raus - Eine Familie rechnet ab,3,tt3567298,2014-01-01T00:00:00Z,17
+faces,http://www.wikidata.org/entity/Q108086029,Asteroid City,9,tt14230388,2023-05-23T00:00:00Z,155
+faces,http://www.wikidata.org/entity/Q124758337,The Phoenician Scheme,4,tt30840798,2025-04-30T00:00:00Z,19
+place,http://www.wikidata.org/entity/Q1288,Carpathians,3,,,
+class,http://www.wikidata.org/entity/Q1288,mountain range,,,,
+class,http://www.wikidata.org/entity/Q1288,non-geologically related mountain range,,,,

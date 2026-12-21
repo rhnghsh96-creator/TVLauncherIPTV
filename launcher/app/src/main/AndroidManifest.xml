@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Weather line (Open-Meteo). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Updates from the public GitHub release: Fire TV's own "Install?" screen asks before anything installs. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Lets the launcher turn its Home redirect on and off from the TV; granted over adb (pm grant). -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
+    <!-- Fire OS 6: Home redirect by watching the system log; granted over adb (pm grant). -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Edit mode: ask Android to uninstall an app (Android shows its own confirmation). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Lite mode: closes apps idling in the background when it is switched on, to free memory. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <!-- The instant Home cover (HomeCover). Granted once over adb: appops set com.gathin.tvhome SYSTEM_ALERT_WINDOW allow -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <application
+        android:name=".App"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@style/Theme.TvHome"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|navigation|screenLayout|smallestScreenSize"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Screensaver: the Manhattan photos with a slow zoom and a clock. Selected over adb, see the class. -->
+        <service
+            android:name=".PhotoDream"
+            android:exported="true"
+            android:label="@string/screensaver_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- Opens this launcher whenever Amazon's home screen comes up. Enabled over adb, see the class. -->
+        <service
+            android:name=".HomeRedirectService"
+            android:exported="true"
+            android:label="@string/home_redirect_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/home_redirect_service" />
+        </service>
+
+        <!-- Fire OS 6 Home redirect (log watcher). See the class. -->
+        <service android:name=".HomeWatchService" android:exported="false" />
+        <receiver android:name=".HomeWatchService$BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- Lets Home see which song is playing (Now playing); reads no notifications. Enabled from a computer. -->
+        <service
+            android:name=".MediaListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- The IPTV player: its own tile and its own task, sharing the launcher's lists and look. -->
+        <activity
+            android:name=".IptvActivity"
+            android:theme="@style/Theme.Iptv"
+            android:exported="true"
+            android:label="Stage"
+            android:icon="@drawable/stage_icon_c"
+            android:banner="@drawable/stage_banner_c"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.gathin.tvhome.iptv"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|navigation|screenLayout|smallestScreenSize"
+            android:windowSoftInputMode="adjustPan"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The doors for testing from a computer: the same screens, but only a sender holding DUMP can open them
+             (the adb shell has it; no app can be given it), and only through them are the test hooks honoured.
+             am start -n com.gathin.tvhome/.Hooks ...   and   am start -n com.gathin.tvhome/.IptvHooks ... -->
+        <activity-alias
+            android:name=".Hooks"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <activity-alias
+            android:name=".IptvHooks"
+            android:targetActivity=".IptvActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- IPTV's Sports section: games by league, and each game's play-by-play. In IPTV's task, so Back returns there. -->
+        <activity
+            android:name=".SportsActivity"
+            android:theme="@style/Theme.Iptv"
+            android:exported="false"
+            android:taskAffinity="com.gathin.tvhome.iptv"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|navigation|screenLayout|smallestScreenSize"
+            android:screenOrientation="landscape" />
+        <activity-alias
+            android:name=".SportsHooks"
+            android:targetActivity=".SportsActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- IPTV's Live TV Guide: channels by time, with reminders. In IPTV's task, so Back returns there. -->
+        <activity
+            android:name=".GuideActivity"
+            android:theme="@style/Theme.Iptv"
+            android:exported="false"
+            android:taskAffinity="com.gathin.tvhome.iptv"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|navigation|screenLayout|smallestScreenSize"
+            android:screenOrientation="landscape" />
+        <activity-alias
+            android:name=".GuideHooks"
+            android:targetActivity=".GuideActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- The Guide's reminders: this app's own alarm only (set again after a restart by HomeWatchService's receiver). -->
+        <receiver android:name=".Reminders$Receiver" android:exported="false" />
+        <meta-data android:name="tvhome.who" android:value="${tvhomeWho}" />
+        <receiver android:name=".Updater$UpdateReceiver" android:exported="false" />
+        <receiver android:name=".NightCheck$Alarm" android:exported="false" />
+        <service android:name=".NightCheck$Job" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <activity android:name=".SafeMode$Recovery" android:exported="false" android:launchMode="singleTask" />
+        <activity
+            android:name=".IptvPlayer"
+            android:exported="false"
+            android:taskAffinity="com.gathin.tvhome.iptv"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode|navigation|screenLayout|smallestScreenSize"
+            android:screenOrientation="landscape" />
+    </application>
+</manifest>

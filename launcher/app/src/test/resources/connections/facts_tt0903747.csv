@@ -1,0 +1,86 @@
+k,v,name,n,oi,od,x
+place,http://www.wikidata.org/entity/Q1522,New Mexico,162,,,
+class,http://www.wikidata.org/entity/Q1522,U.S. state,,,,
+creator,http://www.wikidata.org/entity/Q4500,Vince Gilligan,5,,,
+producer,http://www.wikidata.org/entity/Q4500,Vince Gilligan,1,,,
+writer,http://www.wikidata.org/entity/Q4500,Vince Gilligan,6,,,
+auteur,http://www.wikidata.org/entity/Q4500,Vince Gilligan,,,,
+best,http://www.wikidata.org/entity/Q4500,Vince Gilligan,,tt3032476,,Better Call Saul
+faces,http://www.wikidata.org/entity/Q19570,The Good Wife,6,tt1442462,2009-09-22T00:00:00Z,453
+faces,http://www.wikidata.org/entity/Q23558,House M.D.,7,tt0412142,2004-11-16T00:00:00Z,403
+place,http://www.wikidata.org/entity/Q34804,Albuquerque,8,,,
+class,http://www.wikidata.org/entity/Q34804,city in the United States,,,,
+class,http://www.wikidata.org/entity/Q34804,big city,,,,
+faces,http://www.wikidata.org/entity/Q183081,No Country for Old Men,3,tt0477348,2007-05-19T00:00:00Z,18
+faces,http://www.wikidata.org/entity/Q202141,Criminal Minds,9,tt0452046,2005-09-22T00:00:00Z,384
+faces,http://www.wikidata.org/entity/Q754197,JAG,5,tt0112022,1995-09-23T00:00:00Z,442
+faces,http://www.wikidata.org/entity/Q1337212,Home Improvement,4,tt0101120,1991-09-17T00:00:00Z,119
+writer,http://www.wikidata.org/entity/Q5542223,George Mastras,1,,,
+producer,http://www.wikidata.org/entity/Q5542223,George Mastras,2,,,
+auteur,http://www.wikidata.org/entity/Q5542223,George Mastras,,,,
+best,http://www.wikidata.org/entity/Q5542223,George Mastras,,tt3186130,,Vinyl
+faces,http://www.wikidata.org/entity/Q117396,CSI: Crime Scene Investigation,8,tt0247082,2000-10-06T00:00:00Z,421
+faces,http://www.wikidata.org/entity/Q131758,Desperate Housewives,4,tt0410975,2004-10-03T00:00:00Z,209
+faces,http://www.wikidata.org/entity/Q147235,How I Met Your Mother,5,tt0460649,2005-09-19T00:00:00Z,480
+faces,http://www.wikidata.org/entity/Q189411,CSI: Miami,6,tt0313043,2002-05-09T00:00:00Z,465
+faces,http://www.wikidata.org/entity/Q193462,Gilmore Girls,5,tt0238784,2000-10-05T00:00:00Z,167
+faces,http://www.wikidata.org/entity/Q204228,The Mentalist,4,tt1196946,2008-09-23T00:00:00Z,160
+faces,http://www.wikidata.org/entity/Q260654,Joan of Arcadia,3,tt0367345,2003-09-26T00:00:00Z,83
+faces,http://www.wikidata.org/entity/Q282199,Blood In Blood Out,3,tt0106469,1993-01-01T00:00:00Z,22
+faces,http://www.wikidata.org/entity/Q283393,Private Practice,7,tt0972412,2007-09-26T00:00:00Z,263
+faces,http://www.wikidata.org/entity/Q386880,Castle,9,tt1219024,2009-03-09T00:00:00Z,579
+faces,http://www.wikidata.org/entity/Q426432,"Walker, Texas Ranger",6,tt0106168,1993-04-21T00:00:00Z,238
+faces,http://www.wikidata.org/entity/Q438406,Grey's Anatomy,5,tt0413573,2005-03-27T00:00:00Z,219
+faces,http://www.wikidata.org/entity/Q588420,Magnolia,3,tt0175880,1999-01-01T00:00:00Z,37
+faces,http://www.wikidata.org/entity/Q728443,Hawaii Five-0,5,tt1600194,2010-09-20T00:00:00Z,423
+faces,http://www.wikidata.org/entity/Q733960,Cold Case,10,tt0368479,2003-09-28T00:00:00Z,477
+subject,http://www.wikidata.org/entity/Q844924,drug trafficking,29,,,
+subject,http://www.wikidata.org/entity/Q906343,dysfunctional family,286,,,
+award,http://www.wikidata.org/entity/Q989438,Primetime Emmy Award for Outstanding Drama Series,11,,,
+faces,http://www.wikidata.org/entity/Q1137236,J. Edgar,3,tt1616195,2011-11-03T00:00:00Z,48
+faces,http://www.wikidata.org/entity/Q1138000,The Middle,3,tt1442464,2009-09-30T00:00:00Z,134
+faces,http://www.wikidata.org/entity/Q1208153,Diagnosis: Murder,3,tt0105986,1993-10-29T00:00:00Z,238
+award,http://www.wikidata.org/entity/Q1255198,Golden Globe Award for Best Television Series – Drama,16,,,
+faces,http://www.wikidata.org/entity/Q2579196,Masters of Sex,4,tt2137109,2013-09-29T00:00:00Z,108
+producer,http://www.wikidata.org/entity/Q7174311,Peter Gould,1,,,
+writer,http://www.wikidata.org/entity/Q7174311,Peter Gould,2,,,
+auteur,http://www.wikidata.org/entity/Q7174311,Peter Gould,,,,
+best,http://www.wikidata.org/entity/Q7174311,Peter Gould,,tt3032476,,Better Call Saul
+producer,http://www.wikidata.org/entity/Q7407299,Sam Catlin,1,,,
+writer,http://www.wikidata.org/entity/Q7407299,Sam Catlin,3,,,
+auteur,http://www.wikidata.org/entity/Q7407299,Sam Catlin,,,,
+best,http://www.wikidata.org/entity/Q7407299,Sam Catlin,,tt5016504,,Preacher
+best,http://www.wikidata.org/entity/Q7407299,Sam Catlin,,tt5016504,,Preacher
+producer,http://www.wikidata.org/entity/Q10307893,John Shiban,1,,,
+writer,http://www.wikidata.org/entity/Q10307893,John Shiban,8,,,
+auteur,http://www.wikidata.org/entity/Q10307893,John Shiban,,,,
+best,http://www.wikidata.org/entity/Q10307893,John Shiban,,tt0243069,,The Lone Gunmen
+producer,http://www.wikidata.org/entity/Q13560657,Moira Walley-Beckett,1,,,
+best,http://www.wikidata.org/entity/Q13560657,Moira Walley-Beckett,,tt5421602,,Anne with an E
+spin,http://www.wikidata.org/entity/Q14925221,Better Call Saul,,tt3032476,2015-02-08T00:00:00Z,Q1860
+down,http://www.wikidata.org/entity/Q14925221,Better Call Saul,,tt3032476,2015-02-08T00:00:00Z,Q1860
+faces,http://www.wikidata.org/entity/Q14925221,Better Call Saul,4,tt3032476,2015-02-08T00:00:00Z,16
+writer,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,1,,,
+producer,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,1,,,
+auteur,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,,,,
+best,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,,tt0751198,,Scary Monsters
+best,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,,tt0751155,,Lord of the Flies
+best,http://www.wikidata.org/entity/Q15042700,Thomas Schnauz,,tt3858672,,Nacho
+faces,http://www.wikidata.org/entity/Q15622760,From Dusk till Dawn: The Series,5,tt3337194,2014-03-11T00:00:00Z,36
+composer,http://www.wikidata.org/entity/Q16734639,Dave Porter,11,,,
+down,http://www.wikidata.org/entity/Q17057981,Metástasis,,tt3190448,2014-06-08T00:00:00Z,Q1321
+faces,http://www.wikidata.org/entity/Q19520525,Lucifer,3,tt4052886,2016-01-25T00:00:00Z,514
+faces,http://www.wikidata.org/entity/Q30203425,The Post,3,tt6294822,2017-01-01T00:00:00Z,41
+faces,http://www.wikidata.org/entity/Q51591908,3 from Hell,3,tt8134742,2019-01-01T00:00:00Z,30
+spin,http://www.wikidata.org/entity/Q61741521,El Camino: A Breaking Bad Movie,,tt9243946,2019-10-11T00:00:00Z,Q1860
+down,http://www.wikidata.org/entity/Q61741521,El Camino: A Breaking Bad Movie,,tt9243946,2019-10-11T00:00:00Z,Q1860
+faces,http://www.wikidata.org/entity/Q61741521,El Camino: A Breaking Bad Movie,13,tt9243946,2019-10-11T00:00:00Z,16
+place,http://www.wikidata.org/entity/Q133248754,308 Negra Arroyo Lane,1,,,
+class,http://www.wikidata.org/entity/Q133248754,fictional house,,,,
+self,http://www.wikidata.org/entity/Q1079,Breaking Bad,,,2008-01-20T00:00:00Z,58
+lang,http://www.wikidata.org/entity/Q1079,Breaking Bad,,,,Q7976
+faces,http://www.wikidata.org/entity/Q2744,The X-Files,6,tt0106179,1993-09-10T00:00:00Z,193
+faces,http://www.wikidata.org/entity/Q4525,NCIS,8,tt0364845,2003-09-23T00:00:00Z,410
+faces,http://www.wikidata.org/entity/Q23609,Weeds,4,tt0439100,2005-08-08T00:00:00Z,134
+faces,http://www.wikidata.org/entity/Q34659,My Name Is Earl,7,tt0460091,2005-09-20T00:00:00Z,158
+faces,http://www.wikidata.org/entity/Q56194,24,4,tt0285331,2001-11-06T00:00:00Z,209

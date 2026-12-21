@@ -1,0 +1,41 @@
+name: Something's wrong
+description: A crash, a freeze, a screen that looks broken, or something that stopped working.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. **Please don't include** your IPTV address, username or password, your TV's
+        network address, or photos of people. A photo of the TV screen is welcome if it shows only the app.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings → THIS APP → Check for update shows it (for example 2026.12.20.2347).
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: TV or stick
+      placeholder: Fire TV Stick 4K Max (2nd gen)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you pressed, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Home, Stage (IPTV), Encore, Sports, Settings, Screensaver, Somewhere else]
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report (optional)
+      description: |
+        If you saved one (Settings → THIS APP → Something's wrong, or one saved by itself after a crash), paste it
+        here. Reports leave out accounts and addresses, but please read it before pasting.
+      render: text

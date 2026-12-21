@@ -1,0 +1,37 @@
+tools/venv/
+tools/adbkey/
+tools/__pycache__/
+launcher/.gradle/
+launcher/build/
+launcher/app/build/
+launcher/local.properties
+# your own TV's dumps (serial, android_id, device names) stay local
+backup/
+.DS_Store
+tools/venv/
+tools/adbkey/
+launcher/local.properties
+launcher/.gradle/
+launcher/app/build/
+launcher/build/
+# Trademarked logos drawn locally by tools/make_dock_icons.py
+launcher/app/src/main/res/drawable-nodpi/dock_youtube.png
+launcher/app/src/main/res/drawable-nodpi/dock_netflix.png
+launcher/app/src/main/res/drawable-nodpi/dock_prime.png
+launcher/app/src/main/res/drawable-nodpi/dock_airplay.png
+tools/assets/
+screenshots/
+# local only (added for the family build)
+tools/iconvenv/
+dist/
+*.apk
+
+# Personal builds (who each is for, their photos and place) stay on the Mac that makes them: only the app's own
+# sources, its tests and the public build's empty person are published.
+launcher/people.local.gradle
+launcher/app/src/*/
+!launcher/app/src/main/
+!launcher/app/src/test/
+!launcher/app/src/public/
+# Working notes (who, which TV, what happened when): kept on this Mac.
+notes/

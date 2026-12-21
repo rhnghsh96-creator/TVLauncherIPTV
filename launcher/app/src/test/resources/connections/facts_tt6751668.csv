@@ -1,0 +1,15 @@
+k,v,name,n,oi,od,x
+award,http://www.wikidata.org/entity/Q179808,Palme d'Or,84,,,
+writer,http://www.wikidata.org/entity/Q495980,Bong Joon-ho,12,,,
+auteur,http://www.wikidata.org/entity/Q495980,Bong Joon-ho,,,,
+best,http://www.wikidata.org/entity/Q495980,Bong Joon-ho,,tt1706620,,Snowpiercer
+award,http://www.wikidata.org/entity/Q102427,Academy Award for Best Picture,98,,,
+composer,http://www.wikidata.org/entity/Q19941076,Jung Jae-il,12,,,
+self,http://www.wikidata.org/entity/Q61448040,Parasite,,,2019-05-21T00:00:00Z,11
+lang,http://www.wikidata.org/entity/Q61448040,Parasite,,,,Q9176
+writer,http://www.wikidata.org/entity/Q81911860,Han Jin-won,3,,,
+best,http://www.wikidata.org/entity/Q81911860,Han Jin-won,,tt32199328,,Newtopia
+place,http://www.wikidata.org/entity/Q884,South Korea,156,,,
+class,http://www.wikidata.org/entity/Q884,country,,,,
+class,http://www.wikidata.org/entity/Q884,constitutional republic,,,,
+class,http://www.wikidata.org/entity/Q884,sovereign state,,,,

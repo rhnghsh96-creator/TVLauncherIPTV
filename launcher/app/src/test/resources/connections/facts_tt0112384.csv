@@ -1,0 +1,58 @@
+k,v,name,n,oi,od,x
+place,http://www.wikidata.org/entity/Q812,Florida,340,,,
+class,http://www.wikidata.org/entity/Q812,U.S. state,,,,
+place,http://www.wikidata.org/entity/Q1439,Texas,438,,,
+class,http://www.wikidata.org/entity/Q1439,U.S. state,,,,
+faces,http://www.wikidata.org/entity/Q4529,Veronica Mars,3,tt0412253,2004-09-22T00:00:00Z,158
+faces,http://www.wikidata.org/entity/Q23558,House M.D.,5,tt0412142,2004-11-16T00:00:00Z,403
+composer,http://www.wikidata.org/entity/Q106221,James Horner,133,,,
+lang,http://www.wikidata.org/entity/Q106428,Apollo 13,,,,Q1860
+self,http://www.wikidata.org/entity/Q106428,Apollo 13,,,1995-06-30T00:00:00Z,55
+writer,http://www.wikidata.org/entity/Q111240,Jim Lovell,1,,,
+faces,http://www.wikidata.org/entity/Q131864,How the Grinch Stole Christmas,4,tt0170016,2000-11-08T00:00:00Z,26
+faces,http://www.wikidata.org/entity/Q134773,Forrest Gump,3,tt0109830,1994-06-23T00:00:00Z,118
+faces,http://www.wikidata.org/entity/Q164103,A Beautiful Mind,3,tt0268978,2001-12-13T00:00:00Z,19
+faces,http://www.wikidata.org/entity/Q202141,Criminal Minds,4,tt0452046,2005-09-22T00:00:00Z,384
+faces,http://www.wikidata.org/entity/Q208344,Armageddon,3,tt0120591,1998-01-01T00:00:00Z,45
+faces,http://www.wikidata.org/entity/Q216720,The Rock,3,tt0117500,1996-01-01T00:00:00Z,32
+faces,http://www.wikidata.org/entity/Q223977,Mad Men,3,tt0804503,2007-07-19T00:00:00Z,193
+faces,http://www.wikidata.org/entity/Q839341,Far and Away,3,tt0104231,1992-05-22T00:00:00Z,33
+faces,http://www.wikidata.org/entity/Q386291,EDtv,3,tt0131369,1999-01-01T00:00:00Z,34
+faces,http://www.wikidata.org/entity/Q1105463,Cocoon,3,tt0088933,1985-06-21T00:00:00Z,22
+faces,http://www.wikidata.org/entity/Q1127184,Splash,3,tt0088161,1984-03-09T00:00:00Z,36
+faces,http://www.wikidata.org/entity/Q1137831,Parenthood,4,tt0098067,1989-01-01T00:00:00Z,20
+faces,http://www.wikidata.org/entity/Q691672,Frost/Nixon,9,tt0870111,2008-10-15T00:00:00Z,28
+faces,http://www.wikidata.org/entity/Q754197,JAG,7,tt0112022,1995-09-23T00:00:00Z,442
+faces,http://www.wikidata.org/entity/Q1637139,The Missing,3,tt0338188,2003-01-01T00:00:00Z,15
+writer,http://www.wikidata.org/entity/Q1686458,Jeffrey Kluger,1,,,
+faces,http://www.wikidata.org/entity/Q1747211,The Paper,3,tt0110771,1994-01-01T00:00:00Z,26
+faces,http://www.wikidata.org/entity/Q117396,CSI: Crime Scene Investigation,5,tt0247082,2000-10-06T00:00:00Z,421
+subject,http://www.wikidata.org/entity/Q182252,Apollo 13,2,,,
+dated,http://www.wikidata.org/entity/Q182252,Apollo 13,,,,
+faces,http://www.wikidata.org/entity/Q189411,CSI: Miami,5,tt0313043,2002-05-09T00:00:00Z,465
+faces,http://www.wikidata.org/entity/Q267321,Mercury Rising,3,tt0120749,1998-01-01T00:00:00Z,23
+faces,http://www.wikidata.org/entity/Q283393,Private Practice,3,tt0972412,2007-09-26T00:00:00Z,263
+best,http://www.wikidata.org/entity/Q320025,Brian Grazer,,tt0268978,,A Beautiful Mind
+faces,http://www.wikidata.org/entity/Q386880,Castle,3,tt1219024,2009-03-09T00:00:00Z,579
+faces,http://www.wikidata.org/entity/Q525128,Mighty Joe Young,3,tt0120751,1998-12-25T00:00:00Z,29
+faces,http://www.wikidata.org/entity/Q642410,That Thing You Do!,5,tt0117887,1996-10-04T00:00:00Z,34
+faces,http://www.wikidata.org/entity/Q733960,Cold Case,5,tt0368479,2003-09-28T00:00:00Z,477
+faces,http://www.wikidata.org/entity/Q863013,Billy Bathgate,3,tt0101453,1991-01-01T00:00:00Z,16
+faces,http://www.wikidata.org/entity/Q1208153,Diagnosis: Murder,5,tt0105986,1993-10-29T00:00:00Z,238
+writer,http://www.wikidata.org/entity/Q2636191,Al Reinert,2,,,
+best,http://www.wikidata.org/entity/Q2636191,Al Reinert,,tt0173840,,Final Fantasy: The Spirits Within
+writer,http://www.wikidata.org/entity/Q3568461,"William Broyles, Jr.",11,,,
+best,http://www.wikidata.org/entity/Q3568461,"William Broyles, Jr.",,tt0162222,,Cast Away
+faces,http://www.wikidata.org/entity/Q3978565,Traveller,3,tt0120366,1997-01-01T00:00:00Z,8
+source,http://www.wikidata.org/entity/Q6684149,Lost Moon,1,,,
+class,http://www.wikidata.org/entity/Q6684149,literary work,,,,
+class,http://www.wikidata.org/entity/Q6684149,literary work,,,,
+faces,http://www.wikidata.org/entity/Q2744,The X-Files,5,tt0106179,1993-09-10T00:00:00Z,193
+faces,http://www.wikidata.org/entity/Q4525,NCIS,3,tt0364845,2003-09-23T00:00:00Z,410
+place,http://www.wikidata.org/entity/Q16555,Houston,72,,,
+class,http://www.wikidata.org/entity/Q16555,city in the United States,,,,
+class,http://www.wikidata.org/entity/Q16555,county seat,,,,
+class,http://www.wikidata.org/entity/Q16555,port city,,,,
+class,http://www.wikidata.org/entity/Q16555,big city,,,,
+subject,http://www.wikidata.org/entity/Q46611,Apollo program,12,,,
+dated,http://www.wikidata.org/entity/Q46611,Apollo program,,,,

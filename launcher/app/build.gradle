@@ -1,0 +1,90 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    testOptions {
+        unitTests.returnDefaultValues = true      // the logic under test touches no Android behaviour
+        // Screen tests (Robolectric, real measuring and drawing) read the app's resources: the TV profile photos and
+        // drawables. The plain logic tests are unaffected.
+        unitTests.includeAndroidResources = true
+        unitTests.all { systemProperty 'robolectric.graphicsMode', 'NATIVE'; maxHeapSize = '2g' }
+    }
+    namespace 'com.gathin.tvhome'
+    compileSdk 34
+
+    // Whose TV the build is for. `public` (the build published on GitHub) carries no one: no names, photos or place;
+    // each TV keeps its own person as data (Person), so it can update any personal build in place. The personal
+    // builds (`-Ptvhome.who=family`, `sam`, ...) are listed in people.local.gradle, which stays on the Mac that
+    // makes them, with their photos and place in src/<who>/res (also kept off GitHub).
+    def localPeople = rootProject.file('people.local.gradle')
+    if (localPeople.exists()) apply from: localPeople
+    def PEOPLE = [public: [profiles: 'main|Me|0|', pictures: '']]
+    if (project.ext.has('PEOPLE_LOCAL')) PEOPLE.putAll(project.ext.PEOPLE_LOCAL)
+    def who = (project.findProperty('tvhome.who') ?: (PEOPLE.containsKey('family') ? 'family' : 'public')).toString()
+    if (!PEOPLE.containsKey(who)) throw new GradleException("tvhome.who: one of ${PEOPLE.keySet()}")
+    sourceSets { main { res.srcDirs += "src/${who}/res" } }
+    buildFeatures { buildConfig true }
+
+    // Every build counts up (year, day of the year, hour, minute: 263552347 is 20 Dec 2026, 23:47), so a newer
+    // build always installs over an older one and the updater can tell which is newer.
+    def now = new Date()
+    def stamp = now.format('yyDDDHHmm', TimeZone.getTimeZone('UTC'))
+
+    defaultConfig {
+        buildConfigField 'String', 'PROFILES', "\"${PEOPLE[who].profiles}\""
+        buildConfigField 'String', 'PICTURES', "\"${PEOPLE[who].pictures}\""
+        buildConfigField 'String', 'WHO', "\"${who}\""
+        // Which build this is, readable from the APK itself: tools/release.sh publishes only "public".
+        manifestPlaceholders = [tvhomeWho: who]
+        applicationId 'com.gathin.tvhome'
+        minSdk 25
+        targetSdk 29
+        versionCode Integer.parseInt(stamp)
+        versionName "3.${now.format('yyyy.MM.dd.HHmm', TimeZone.getTimeZone('UTC'))}"
+        // A personal build says whose it is ("3.2026.12.20.2347-sam"); the install scripts read it, so one
+        // person's build is never put over another's by hand. The family build and the public build stay plain.
+        if (who != 'family' && who != 'public') versionNameSuffix "-${who}"
+    }
+
+    buildTypes {
+        // Both builds: unused library code and unused resources are stripped.
+        debug {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        // The build that goes on the stick: not debuggable (no `run-as`, no debugger can attach to read the
+        // account), but signed with the same debug key as ever, so `pm install -r` updates the installed app in place.
+        release {
+            signingConfig signingConfigs.debug
+            debuggable false
+            // As the debug build: the PNG optimiser fails on a folder name with a space ("Application Support").
+            crunchPngs false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // The release build is for this stick, not for Google Play: Play's target-SDK rule must not stop it.
+    lint {
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    // The IPTV player: plays live channels (HLS, MPEG-TS) and films (MP4, MKV), with track selection.
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core:1.6.1'
+}

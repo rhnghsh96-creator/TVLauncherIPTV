@@ -1,0 +1,40 @@
+k,v,name,n,oi,od,x
+composer,http://www.wikidata.org/entity/Q76364,Hans Zimmer,205,,,
+writer,http://www.wikidata.org/entity/Q548823,Denis Villeneuve,8,,,
+auteur,http://www.wikidata.org/entity/Q548823,Denis Villeneuve,,,,
+best,http://www.wikidata.org/entity/Q548823,Denis Villeneuve,,tt15239678,,Dune: Part Two
+writer,http://www.wikidata.org/entity/Q942932,Eric Roth,25,,,
+best,http://www.wikidata.org/entity/Q942932,Eric Roth,,tt0109830,,Forrest Gump
+writer,http://www.wikidata.org/entity/Q6271612,Jon Spaihts,7,,,
+best,http://www.wikidata.org/entity/Q6271612,Jon Spaihts,,tt1211837,,Doctor Strange
+faces,http://www.wikidata.org/entity/Q109228991,Dune: Part Two,10,tt15239678,2024-02-27T00:00:00Z,17
+faces,http://www.wikidata.org/entity/Q124714245,Dune: Part Three,5,tt31378509,2026-12-17T00:00:00Z,8
+self,http://www.wikidata.org/entity/Q60834962,Dune,,,2021-09-03T00:00:00Z,19
+lang,http://www.wikidata.org/entity/Q60834962,Dune,,,,Q1860
+source,http://www.wikidata.org/entity/Q190192,Dune,4,,,
+class,http://www.wikidata.org/entity/Q190192,novel,,,,
+class,http://www.wikidata.org/entity/Q190192,novel,,,,
+class,http://www.wikidata.org/entity/Q190192,literary work,,,,
+class,http://www.wikidata.org/entity/Q190192,literary work,,,,
+subject,http://www.wikidata.org/entity/Q214267,prophecy,2,,,
+subject,http://www.wikidata.org/entity/Q216774,destiny,22,,,
+subject,http://www.wikidata.org/entity/Q252000,oppression,19,,,
+subject,http://www.wikidata.org/entity/Q467033,feud,7,,,
+place,http://www.wikidata.org/entity/Q636549,Giedi Prime,1,,,
+class,http://www.wikidata.org/entity/Q636549,fictional planet,,,,
+best,http://www.wikidata.org/entity/Q734155,Richard P. Rubinstein,,tt0363547,,Dawn of the Dead
+place,http://www.wikidata.org/entity/Q940030,Arrakis,5,,,
+class,http://www.wikidata.org/entity/Q940030,fictional desert planet,,,,
+subject,http://www.wikidata.org/entity/Q1416414,cabal,9,,,
+subject,http://www.wikidata.org/entity/Q2166722,betrayal,19,,,
+place,http://www.wikidata.org/entity/Q2445640,Caladan,1,,,
+class,http://www.wikidata.org/entity/Q2445640,fictional planet,,,,
+place,http://www.wikidata.org/entity/Q2617791,Salusa Secundus,1,,,
+class,http://www.wikidata.org/entity/Q2617791,fictional planet,,,,
+subject,http://www.wikidata.org/entity/Q2975244,clairvoyance,2,,,
+best,http://www.wikidata.org/entity/Q6780480,Mary Parent,,tt1663202,,The Revenant
+best,http://www.wikidata.org/entity/Q16213294,Thomas Tull,,tt0369610,,Jurassic World
+subject,http://www.wikidata.org/entity/Q108974081,election,1,,,
+faces,http://www.wikidata.org/entity/Q123113807,In the Hand of Dante,3,tt1333644,2025-09-03T00:00:00Z,17
+subject,http://www.wikidata.org/entity/Q25107,power,33,,,
+subject,http://www.wikidata.org/entity/Q37739,feudalism,1,,,

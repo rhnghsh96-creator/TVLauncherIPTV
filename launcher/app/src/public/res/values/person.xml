@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The public build's person: no one. No place (the weather finds the town from the network), no second clock,
+     no teams; each TV chooses its own, and keeps what an earlier personal build set (see Person). -->
+<resources>
+    <string name="weather_latitude" translatable="false"></string>
+    <string name="weather_longitude" translatable="false"></string>
+    <string name="weather_place" translatable="false"></string>
+    <string name="weather_unit" translatable="false">fahrenheit</string>
+    <string name="second_clock_zone" translatable="false"></string>
+    <string name="second_clock_label" translatable="false"></string>
+    <string-array name="default_teams" translatable="false">
+    </string-array>
+    <string name="default_countries" translatable="false">US</string>
+    <string name="default_markets" translatable="false">^GSPC,^IXIC,^DJI</string>
+</resources>

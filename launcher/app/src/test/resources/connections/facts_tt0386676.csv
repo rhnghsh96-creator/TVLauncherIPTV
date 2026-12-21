@@ -1,0 +1,30 @@
+k,v,name,n,oi,od,x
+faces,http://www.wikidata.org/entity/Q222800,Knocked Up,3,tt0478311,2007-03-12T00:00:00Z,37
+place,http://www.wikidata.org/entity/Q271395,Scranton,1,,,
+class,http://www.wikidata.org/entity/Q271395,city of Pennsylvania,,,,
+class,http://www.wikidata.org/entity/Q271395,county seat,,,,
+class,http://www.wikidata.org/entity/Q271395,home rule municipality of Pennsylvania,,,,
+faces,http://www.wikidata.org/entity/Q368674,License to Wed,4,tt0762114,2007-07-03T00:00:00Z,17
+faces,http://www.wikidata.org/entity/Q476726,Night at the Museum: Battle of the Smithsonian,3,tt1078912,2009-05-14T00:00:00Z,33
+self,http://www.wikidata.org/entity/Q23831,The Office,,,2005-03-24T00:00:00Z,25
+lang,http://www.wikidata.org/entity/Q23831,The Office,,,,Q1860
+up,http://www.wikidata.org/entity/Q23829,The Office,,tt0290978,2001-07-09T00:00:00Z,Q1860
+class,http://www.wikidata.org/entity/Q23829,television series,,,,
+class,http://www.wikidata.org/entity/Q23829,television series,,,,
+composer,http://www.wikidata.org/entity/Q6166609,Jay Ferguson,20,,,
+side,http://www.wikidata.org/entity/Q20228663,Kontoret,,tt2263665,2012-02-12T00:00:00Z,
+side,http://www.wikidata.org/entity/Q130441989,The Office,,tt10193026,2024-10-18T00:00:00Z,Q1860
+side,http://www.wikidata.org/entity/Q137774590,Die Kantoor,,tt39019283,2026-01-18T00:00:00Z,
+faces,http://www.wikidata.org/entity/Q844059,New Girl,3,tt1826940,2011-09-20T00:00:00Z,143
+faces,http://www.wikidata.org/entity/Q1139794,The 40-Year-Old Virgin,4,tt0405422,2005-08-11T00:00:00Z,50
+side,http://www.wikidata.org/entity/Q1545694,Stromberg,,tt0428167,2004-10-11T00:00:00Z,Q188
+faces,http://www.wikidata.org/entity/Q2060077,Walk Hard: The Dewey Cox Story,3,tt0841046,2007-01-01T00:00:00Z,41
+down,http://www.wikidata.org/entity/Q2413177,The Office – A XXX Parody,,tt1397202,2009-01-01T00:00:00Z,Q1860
+faces,http://www.wikidata.org/entity/Q2457512,"The Goods: Live Hard, Sell Hard",3,tt1092633,2009-08-14T00:00:00Z,25
+side,http://www.wikidata.org/entity/Q3209876,La Job,,tt0872177,2006-10-09T00:00:00Z,Q150
+side,http://www.wikidata.org/entity/Q3220665,Le Bureau,,tt0463261,2006-05-25T00:00:00Z,Q150
+side,http://www.wikidata.org/entity/Q5636387,HaMisrad,,tt1791001,2010-08-10T00:00:00Z,Q9288
+side,http://www.wikidata.org/entity/Q5967624,La Ofis chile,,tt3984354,2008-08-06T00:00:00Z,Q1321
+side,http://www.wikidata.org/entity/Q31088643,Konttori,,tt6549206,,Q1412
+side,http://www.wikidata.org/entity/Q118215364,The Office PL,,tt15019916,2021-10-22T00:00:00Z,Q809
+side,http://www.wikidata.org/entity/Q138682494,La oficina,,tt34231110,2026-03-13T00:00:00Z,Q1321

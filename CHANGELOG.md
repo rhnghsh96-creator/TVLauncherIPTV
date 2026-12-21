@@ -1,0 +1,54 @@
+# Changelog
+
+Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
+(once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
+
+## 2026.12.20 · first public release
+
+### New
+- **Updates over Wi-Fi.** The app checks this repo's latest release once a day and from Settings → Check for
+  update. It installs only a file that matches its checksum and is signed with the same key as the app on the TV,
+  never mid-playback, and always through Fire TV's own Install screen.
+- **Problem reports.** A crash or a freeze longer than 5 seconds saves a short report on the TV (the version,
+  the screens just before, where it was stuck). Settings → Something's wrong saves one by hand. Reports never hold
+  the IPTV account or network addresses, stay on the TV, and only the newest 10 are kept.
+- **One build for everyone.** The published build carries no names, photos or places. A TV that had a personal
+  build keeps its profiles, photos, teams, weather place and IPTV sign-in when it updates to this one.
+- **Safe mode.** Three crashes within ten minutes and Home opens a plain recovery screen: check for an update, send
+  the problem report, open Fire TV's own home, or try again. A bad update can't lock a TV out.
+- **Early updates.** New versions go first to TVs with Settings → Early updates on, and to everyone a few days later.
+- **Send a problem report** from Settings: a QR code for your phone opens it as a GitHub bug report, to read and send.
+- **Final scores** of your teams under the clock on Home for 18 hours, taking turns with new episodes.
+- **Flip between live games:** watching a game, Up and Down go to the other live games (your teams first); OK lists
+  this game's other channels.
+- **Tune to tracked games:** when a game you chose with Track starts and nothing is playing, Stage counts down ten
+  seconds (Back to stay) and switches to it. After 20 minutes with no button pressed it asks "Still watching?".
+- **New This Week** on Stage: what your provider added in the last 7 days, less what you've seen; a day when the
+  provider added its whole back catalogue doesn't count.
+- **Check favourites overnight:** between 3 and 5 am, while the TV sleeps, a few favourite channels are tried; one
+  failing two nights running goes to the end of Favourites. One good night brings it back.
+- **Bedtime** for a child's profile: from the chosen time until 6 am it plays nothing.
+- **Score notes while watching** (off unless you turn it on): a short note at the top when a tracked game scores.
+- **Skip intro** now looks like the button it is; Play/Pause always pauses.
+- **Layout checks.** Every player panel and the game page are tested on a simulated 1080p screen: no cut or
+  overlapping text, no pale text on a selected row, and the selected row always fully in view with the next one
+  peeking.
+
+### Fixed
+- Player Options: the heading was overlapped by the list when scrolled, and the last rows were cut off at the
+  bottom.
+- A button selected before it appeared could show white text on a white background.
+- Game page: the Track button no longer falls off the card with long team names; long "Watch on" channel names
+  scroll when selected; the stats list no longer spills over the card when scrolled.
+- Long channel names in Backups scroll when selected instead of being cut.
+
+- Updates: the download's key is read the way Android 9 and later sign apps (the older way could read none and
+  refuse every update); two checks at once no longer overwrite each other; a failed install is cleaned up.
+- Problem reports: waking from sleep is no longer reported as a freeze; the IPTV server's name is hidden even where
+  it appears without a link.
+- Home's news line can't show a grown-up's scores on a child's profile after a quick profile switch.
+
+### Known issues
+- The update needs "Install unknown apps" allowed for the launcher once (Fire TV asks the first time).
+- A TV that never had a personal build starts with one profile called "Me": rename it in Settings → Profiles.
+- Lip-sync: use Fire TV's own Settings → Display & Sounds → Audio → AV Sync Tuning; the player has no delay of its own.

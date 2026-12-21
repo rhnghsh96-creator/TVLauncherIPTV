@@ -1,0 +1,31 @@
+k,v,name,n,oi,od,x
+writer,http://www.wikidata.org/entity/Q271967,Greta Gerwig,8,,,
+auteur,http://www.wikidata.org/entity/Q271967,Greta Gerwig,,,,
+best,http://www.wikidata.org/entity/Q271967,Greta Gerwig,,tt1517268,,Barbie
+composer,http://www.wikidata.org/entity/Q313362,Alexandre Desplat,167,,,
+best,http://www.wikidata.org/entity/Q481925,Amy Pascal,,tt2250912,,Spider-Man: Homecoming
+best,http://www.wikidata.org/entity/Q299563,Robin Swicord,,tt0421715,,The Curious Case of Benjamin Button
+source,http://www.wikidata.org/entity/Q523076,Little Women,14,,,
+class,http://www.wikidata.org/entity/Q523076,novel,,,,
+class,http://www.wikidata.org/entity/Q523076,novel,,,,
+class,http://www.wikidata.org/entity/Q523076,literary work,,,,
+class,http://www.wikidata.org/entity/Q523076,literary work,,,,
+both,http://www.wikidata.org/entity/Q523240,Concord,1,,,Q39844
+place,http://www.wikidata.org/entity/Q523240,Concord,2,,,
+class,http://www.wikidata.org/entity/Q523240,New England town,,,,
+best,http://www.wikidata.org/entity/Q697131,Arnon Milchan,,tt2024544,,12 Years a Slave
+best,http://www.wikidata.org/entity/Q2053826,Denise Di Novi,,tt0107688,,The Nightmare Before Christmas
+faces,http://www.wikidata.org/entity/Q27480769,Lady Bird,3,tt4925292,2017-01-01T00:00:00Z,17
+faces,http://www.wikidata.org/entity/Q30203425,The Post,3,tt6294822,2017-01-01T00:00:00Z,41
+self,http://www.wikidata.org/entity/Q56881140,Little Women,,,2019-12-25T00:00:00Z,15
+lang,http://www.wikidata.org/entity/Q56881140,Little Women,,,,Q1860
+both,http://www.wikidata.org/entity/Q90,Paris,1,,,Q39844
+place,http://www.wikidata.org/entity/Q90,Paris,2121,,,
+class,http://www.wikidata.org/entity/Q90,metropolis,,,,
+class,http://www.wikidata.org/entity/Q90,megacity,,,,
+class,http://www.wikidata.org/entity/Q90,global city,,,,
+class,http://www.wikidata.org/entity/Q90,national capital,,,,
+class,http://www.wikidata.org/entity/Q90,territorial collectivity of France with special status,,,,
+class,http://www.wikidata.org/entity/Q90,largest city,,,,
+period,http://www.wikidata.org/entity/Q39844,1860s,19,,,
+class,http://www.wikidata.org/entity/Q39844,decade,,,,

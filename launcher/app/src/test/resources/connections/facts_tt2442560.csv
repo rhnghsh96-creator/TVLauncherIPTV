@@ -1,0 +1,56 @@
+k,v,name,n,oi,od,x
+place,http://www.wikidata.org/entity/Q2256,Birmingham,1,,,
+both,http://www.wikidata.org/entity/Q2256,Birmingham,1,,,Q154611
+class,http://www.wikidata.org/entity/Q2256,metropolis,,,,
+class,http://www.wikidata.org/entity/Q2256,college town,,,,
+class,http://www.wikidata.org/entity/Q2256,unparished area,,,,
+class,http://www.wikidata.org/entity/Q2256,city of the United Kingdom,,,,
+faces,http://www.wikidata.org/entity/Q189330,The Dark Knight Rises,3,tt1345836,2012-07-20T00:00:00Z,49
+composer,http://www.wikidata.org/entity/Q219772,PJ Harvey,2,,,
+composer,http://www.wikidata.org/entity/Q262467,Anna Calvi,1,,,
+creator,http://www.wikidata.org/entity/Q1337354,Steven Knight,8,,,
+writer,http://www.wikidata.org/entity/Q1337354,Steven Knight,31,,,
+best,http://www.wikidata.org/entity/Q1337354,Steven Knight,,tt1130884,,Shutter Island
+composer,http://www.wikidata.org/entity/Q4149559,Anthony Green,1,,,
+faces,http://www.wikidata.org/entity/Q12100227,'71,3,tt2614684,2014-02-07T00:00:00Z,19
+self,http://www.wikidata.org/entity/Q14944179,Peaky Blinders,,,2013-09-12T00:00:00Z,79
+lang,http://www.wikidata.org/entity/Q14944179,Peaky Blinders,,,,Q1860
+faces,http://www.wikidata.org/entity/Q17039455,Wolf Hall: The Mirror and the Light,3,tt3556920,2015-01-21T00:00:00Z,44
+faces,http://www.wikidata.org/entity/Q15079316,In the Heart of the Sea,4,tt1390411,2015-12-03T00:00:00Z,20
+faces,http://www.wikidata.org/entity/Q19057481,The Witch,3,tt4263482,2015-01-01T00:00:00Z,5
+faces,http://www.wikidata.org/entity/Q21935651,Dunkirk,3,tt5013056,2017-07-13T00:00:00Z,23
+period,http://www.wikidata.org/entity/Q154611,interwar period,18,,,
+class,http://www.wikidata.org/entity/Q154611,historical period,,,,
+faces,http://www.wikidata.org/entity/Q326731,The Tudors,3,tt0758790,2007-04-01T00:00:00Z,167
+faces,http://www.wikidata.org/entity/Q4373808,Charles II: The Power and the Passion,3,tt0364800,2003-01-01T00:00:00Z,31
+faces,http://www.wikidata.org/entity/Q13806247,Child 44,3,tt1014763,2015-01-01T00:00:00Z,65
+faces,http://www.wikidata.org/entity/Q14955420,Atlantis,3,tt2705602,2013-09-28T00:00:00Z,27
+faces,http://www.wikidata.org/entity/Q15046091,Cinderella,3,tt1661199,2015-03-12T00:00:00Z,40
+subject,http://www.wikidata.org/entity/Q15091547,Peaky Blinders,1,,,
+faces,http://www.wikidata.org/entity/Q16170490,War and Peace,3,tt3910804,2016-01-03T00:00:00Z,33
+faces,http://www.wikidata.org/entity/Q18085820,The Last Kingdom,4,tt4179452,2015-10-10T00:00:00Z,148
+faces,http://www.wikidata.org/entity/Q19569225,King Arthur: Legend of the Sword,4,tt1972591,2017-05-11T00:00:00Z,25
+faces,http://www.wikidata.org/entity/Q21002587,Beowulf: Return to the Shieldlands,4,tt4520906,2016-01-03T00:00:00Z,27
+faces,http://www.wikidata.org/entity/Q22252026,Rebellion,3,tt4699982,2016-01-03T00:00:00Z,24
+faces,http://www.wikidata.org/entity/Q27566067,The Commuter,3,tt1590193,2018-01-08T00:00:00Z,34
+faces,http://www.wikidata.org/entity/Q50329297,Radioactive,3,tt6017756,2020-03-11T00:00:00Z,19
+faces,http://www.wikidata.org/entity/Q60770275,Resistance,3,tt9555104,2019-01-06T00:00:00Z,7
+faces,http://www.wikidata.org/entity/Q65091224,Emma,3,tt9214832,2020-02-14T00:00:00Z,15
+faces,http://www.wikidata.org/entity/Q87126244,The Northman,3,tt11138512,2022-04-15T00:00:00Z,18
+faces,http://www.wikidata.org/entity/Q124355470,Peaky Blinders: The Immortal Man,4,tt15574124,2026-03-06T00:00:00Z,9
+faces,http://www.wikidata.org/entity/Q131324617,MobLand,3,tt31510819,2025-03-30T00:00:00Z,22
+place,http://www.wikidata.org/entity/Q23124,West Midlands,1,,,
+both,http://www.wikidata.org/entity/Q23124,West Midlands,1,,,Q154611
+class,http://www.wikidata.org/entity/Q23124,ceremonial county of England,,,,
+class,http://www.wikidata.org/entity/Q23124,metropolitan county,,,,
+faces,http://www.wikidata.org/entity/Q23572,Game of Thrones,4,tt0944947,2011-04-17T00:00:00Z,133
+place,http://www.wikidata.org/entity/Q84,London,2828,,,
+both,http://www.wikidata.org/entity/Q84,London,2,,,Q154611
+class,http://www.wikidata.org/entity/Q84,megacity,,,,
+class,http://www.wikidata.org/entity/Q84,city,,,,
+class,http://www.wikidata.org/entity/Q84,global city,,,,
+class,http://www.wikidata.org/entity/Q84,metropolis,,,,
+class,http://www.wikidata.org/entity/Q84,political territorial entity,,,,
+class,http://www.wikidata.org/entity/Q84,financial center,,,,
+class,http://www.wikidata.org/entity/Q84,largest city,,,,
+class,http://www.wikidata.org/entity/Q84,national capital,,,,

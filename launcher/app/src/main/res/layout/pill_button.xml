@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A text pill for the top bar, added in code (Resume, Sleep timer). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/TopButton"
+    android:singleLine="true"
+    android:nextFocusDown="@+id/grid" />

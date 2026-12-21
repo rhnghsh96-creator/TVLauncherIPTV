@@ -1,0 +1,27 @@
+k,v,name,n,oi,od,x
+place,http://www.wikidata.org/entity/Q100,Boston,124,,,
+class,http://www.wikidata.org/entity/Q100,big city,,,,
+class,http://www.wikidata.org/entity/Q100,city in the United States,,,,
+self,http://www.wikidata.org/entity/Q172975,The Departed,,,2006-09-26T00:00:00Z,18
+lang,http://www.wikidata.org/entity/Q172975,The Departed,,,,Q1860
+composer,http://www.wikidata.org/entity/Q207773,Howard Shore,91,,,
+best,http://www.wikidata.org/entity/Q35332,Brad Pitt,,tt2024544,,12 Years a Slave
+writer,http://www.wikidata.org/entity/Q4707232,Alan Mak,9,,,
+best,http://www.wikidata.org/entity/Q4707232,Alan Mak,,tt0338564,,Infernal Affairs
+best,http://www.wikidata.org/entity/Q653159,Graham King,,tt0217505,,Gangs of New York
+award,http://www.wikidata.org/entity/Q102427,Academy Award for Best Picture,98,,,
+side,http://www.wikidata.org/entity/Q492014,City of Damnation,,tt1880412,2009-01-22T00:00:00Z,Q9176
+writer,http://www.wikidata.org/entity/Q611586,William Monahan,11,,,
+best,http://www.wikidata.org/entity/Q611586,William Monahan,,tt0320661,,Kingdom of Heaven
+best,http://www.wikidata.org/entity/Q633631,Brad Grey,,tt0367594,,Charlie and the Chocolate Factory
+up,http://www.wikidata.org/entity/Q714057,Infernal Affairs,,tt0338564,2002-12-12T00:00:00Z,Q9186
+class,http://www.wikidata.org/entity/Q714057,film,,,,
+class,http://www.wikidata.org/entity/Q714057,film,,,,
+faces,http://www.wikidata.org/entity/Q1129080,Contraband,3,tt1524137,2012-01-01T00:00:00Z,12
+writer,http://www.wikidata.org/entity/Q5442170,Felix Chong,14,,,
+best,http://www.wikidata.org/entity/Q5442170,Felix Chong,,tt0338564,,Infernal Affairs
+down,http://www.wikidata.org/entity/Q5887744,Homam,,tt1553000,2008-01-01T00:00:00Z,Q8097
+down,http://www.wikidata.org/entity/Q28146810,"Bullets, Fangs and Dinner at 8",,tt4509084,2015-06-12T00:00:00Z,Q1860
+side,http://www.wikidata.org/entity/Q115959919,The Clan,,tt21603982,2022-09-19T00:00:00Z,Q7913
+down,http://www.wikidata.org/entity/Q115959919,The Clan,,tt21603982,2022-09-19T00:00:00Z,Q7913
+subject,http://www.wikidata.org/entity/Q46952,organized crime,292,,,

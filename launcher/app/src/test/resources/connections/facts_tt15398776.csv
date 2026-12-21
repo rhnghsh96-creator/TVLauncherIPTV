@@ -1,0 +1,65 @@
+k,v,name,n,oi,od,x
+period,http://www.wikidata.org/entity/Q362,World War II,524,,,
+class,http://www.wikidata.org/entity/Q362,world war,,,,
+class,http://www.wikidata.org/entity/Q362,historical period,,,,
+faces,http://www.wikidata.org/entity/Q19570,The Good Wife,3,tt1442462,2009-09-22T00:00:00Z,453
+writer,http://www.wikidata.org/entity/Q25191,Christopher Nolan,15,,,
+auteur,http://www.wikidata.org/entity/Q25191,Christopher Nolan,,,,
+best,http://www.wikidata.org/entity/Q25191,Christopher Nolan,,tt0468569,,The Dark Knight
+best,http://www.wikidata.org/entity/Q25191,Christopher Nolan,,tt0468569,,The Dark Knight
+best,http://www.wikidata.org/entity/Q25191,Christopher Nolan,,tt0468569,,The Dark Knight
+faces,http://www.wikidata.org/entity/Q163872,The Dark Knight,3,tt0468569,2008-07-18T00:00:00Z,29
+faces,http://www.wikidata.org/entity/Q189330,The Dark Knight Rises,4,tt1345836,2012-07-20T00:00:00Z,49
+best,http://www.wikidata.org/entity/Q242951,Emma Thomas,,tt0468569,,The Dark Knight
+composer,http://www.wikidata.org/entity/Q1358202,Ludwig Göransson,37,,,
+best,http://www.wikidata.org/entity/Q2740357,Charles Roven,,tt0468569,,The Dark Knight
+faces,http://www.wikidata.org/entity/Q21935651,Dunkirk,3,tt5013056,2017-07-13T00:00:00Z,23
+self,http://www.wikidata.org/entity/Q108839994,Oppenheimer,,,2023-07-11T00:00:00Z,59
+lang,http://www.wikidata.org/entity/Q108839994,Oppenheimer,,,,Q1860
+faces,http://www.wikidata.org/entity/Q131547207,The Odyssey,3,tt33764258,2026-07-06T00:00:00Z,36
+award,http://www.wikidata.org/entity/Q102427,Academy Award for Best Picture,98,,,
+subject,http://www.wikidata.org/entity/Q127050,Manhattan Project,6,,,
+dated,http://www.wikidata.org/entity/Q127050,Manhattan Project,,,,
+subject,http://www.wikidata.org/entity/Q132537,J. Robert Oppenheimer,3,,,
+dated,http://www.wikidata.org/entity/Q132537,J. Robert Oppenheimer,,,,
+award,http://www.wikidata.org/entity/Q139184,BAFTA Award for Best Film,32,,,
+faces,http://www.wikidata.org/entity/Q189411,CSI: Miami,3,tt0313043,2002-05-09T00:00:00Z,465
+subject,http://www.wikidata.org/entity/Q207066,McCarthyism,4,,,
+dated,http://www.wikidata.org/entity/Q207066,McCarthyism,,,,
+faces,http://www.wikidata.org/entity/Q253901,Lawless,3,tt1212450,2012-01-01T00:00:00Z,11
+subject,http://www.wikidata.org/entity/Q650051,nuclear bomb,2,,,
+award,http://www.wikidata.org/entity/Q1011509,Golden Globe Award for Best Motion Picture – Drama,28,,,
+source,http://www.wikidata.org/entity/Q4744748,American Prometheus,1,,,
+class,http://www.wikidata.org/entity/Q4744748,written work,,,,
+class,http://www.wikidata.org/entity/Q4744748,written work,,,,
+subject,http://www.wikidata.org/entity/Q7098557,Oppenheimer security hearing,4,,,
+dated,http://www.wikidata.org/entity/Q7098557,Oppenheimer security hearing,,,,
+subject,http://www.wikidata.org/entity/Q8016240,trial,3,,,
+place,http://www.wikidata.org/entity/Q27832090,Project Y,1,,,
+both,http://www.wikidata.org/entity/Q27832090,Project Y,1,,,Q36561
+both,http://www.wikidata.org/entity/Q27832090,Project Y,1,,,Q6927
+both,http://www.wikidata.org/entity/Q27832090,Project Y,1,,,Q362
+class,http://www.wikidata.org/entity/Q27832090,laboratory,,,,
+faces,http://www.wikidata.org/entity/Q125243818,Lousy Carter,3,tt27774989,2023-01-01T00:00:00Z,8
+faces,http://www.wikidata.org/entity/Q137766744,Influenced,3,tt32368538,2026-01-18T00:00:00Z,18
+period,http://www.wikidata.org/entity/Q6927,20th century,1175,,,
+class,http://www.wikidata.org/entity/Q6927,century,,,,
+place,http://www.wikidata.org/entity/Q61,"Washington, D.C.",506,,,
+both,http://www.wikidata.org/entity/Q61,"Washington, D.C.",5,,,Q362
+both,http://www.wikidata.org/entity/Q61,"Washington, D.C.",7,,,Q36561
+both,http://www.wikidata.org/entity/Q61,"Washington, D.C.",25,,,Q6927
+class,http://www.wikidata.org/entity/Q61,federal capital,,,,
+class,http://www.wikidata.org/entity/Q61,human settlement,,,,
+class,http://www.wikidata.org/entity/Q61,city in the United States,,,,
+class,http://www.wikidata.org/entity/Q61,political city,,,,
+class,http://www.wikidata.org/entity/Q61,big city,,,,
+class,http://www.wikidata.org/entity/Q61,planned national capital,,,,
+place,http://www.wikidata.org/entity/Q35794,University of Cambridge,1,,,
+both,http://www.wikidata.org/entity/Q35794,University of Cambridge,1,,,Q36561
+both,http://www.wikidata.org/entity/Q35794,University of Cambridge,1,,,Q6927
+both,http://www.wikidata.org/entity/Q35794,University of Cambridge,1,,,Q362
+class,http://www.wikidata.org/entity/Q35794,public research university,,,,
+class,http://www.wikidata.org/entity/Q35794,collegiate university,,,,
+class,http://www.wikidata.org/entity/Q35794,educational organization,,,,
+period,http://www.wikidata.org/entity/Q36561,1940s,528,,,
+class,http://www.wikidata.org/entity/Q36561,decade,,,,
