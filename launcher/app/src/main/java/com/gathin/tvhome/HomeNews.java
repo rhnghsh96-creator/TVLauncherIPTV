@@ -93,7 +93,21 @@ final class HomeNews {
 
     private static final Runnable[] ticking = new Runnable[1];
 
+    /** For screenshots from a computer: these words stand on the line for a minute, whatever the news. */
+    static String pinned;
+    static long pinnedUntil;
+
+    static void pin(TextView v, String words) {
+        pinned = words;
+        pinnedUntil = android.os.SystemClock.uptimeMillis() + 60_000;
+        show(v, "", "");
+    }
+
     private static void show(final TextView v, String eps, String sc) {
+        if (pinned != null && android.os.SystemClock.uptimeMillis() < pinnedUntil) {
+            eps = "";
+            sc = pinned;
+        }
         v.animate().cancel();             // a fade under way would put its old text back over the new
         lines.clear();
         if (!sc.isEmpty()) lines.add(sc);
@@ -105,6 +119,7 @@ final class HomeNews {
         }
         if (turn >= lines.size()) turn = 0;
         if (!lines.get(turn).contentEquals(v.getText())) v.setText(lines.get(turn));
+        if (v.getParent() instanceof View) ((View) v.getParent()).post(((View) v.getParent())::requestLayout);
         v.setAlpha(1f);
         v.setVisibility(View.VISIBLE);
         if (lines.size() < 2) return;

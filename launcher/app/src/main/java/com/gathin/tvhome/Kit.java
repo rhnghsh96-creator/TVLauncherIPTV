@@ -150,6 +150,47 @@ final class Kit {
         return i != null && i.getComponent() != null && hookDoor(i.getComponent().getClassName(), alias);
     }
 
+    /**
+     * For screenshots from a computer: stands on the row whose text is `words` (the first such, anywhere on the
+     * screen, dialogs aside), scrolling it into view. Nothing happens when there is none.
+     */
+    static void focusText(android.app.Activity a, String words) {
+        android.view.View hit = findText(a.getWindow().getDecorView(), words);
+        if (hit == null) return;
+        android.view.View v = hit;
+        while (v != null && !v.isFocusable()) v = v.getParent() instanceof android.view.View ? (android.view.View) v.getParent() : null;
+        (v == null ? hit : v).requestFocus();
+        android.graphics.Rect r = new android.graphics.Rect(0, 0, hit.getWidth(), hit.getHeight());
+        hit.requestRectangleOnScreen(r, true);
+    }
+
+    /** focusText once the screen has settled: tries every half second for 12 s, then twice more after it lands. */
+    static void focusTextSoon(final android.app.Activity a, final String words) {
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final int[] tries = {0}, landed = {0};
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (a.isFinishing() || tries[0]++ > 24) return;
+                boolean found = findText(a.getWindow().getDecorView(), words) != null;
+                if (found) focusText(a, words);
+                if (!found || ++landed[0] < 6) h.postDelayed(this, 500);   // again after it lands: a page may still take focus
+            }
+        }, 600);
+    }
+
+    private static android.view.View findText(android.view.View v, String words) {
+        if (v instanceof android.widget.TextView && v.isShown() && words.contentEquals(((android.widget.TextView) v).getText())) return v;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                android.view.View hit = findText(g.getChildAt(i), words);
+                if (hit != null) return hit;
+            }
+        }
+        return null;
+    }
+
     /** True when a started screen's class name is the hooks alias `alias` (not the screen's own name). */
     static boolean hookDoor(String className, String alias) {
         return ("com.gathin.tvhome." + alias).equals(className);

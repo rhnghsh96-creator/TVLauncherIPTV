@@ -823,6 +823,10 @@ final class Sheet {
             setting(general, "Weather place", "The city the forecast and the weather on Prelude are for",
                     place, row -> locationPage(this::extrasPage, null));
         }
+        if (!Profiles.kid(a)) setting(general, "Fire TV's own home", "Amazon's home screen; the Home button brings this one back", null, row -> {
+            dismissNow();
+            SafeMode.openFireHome(a);
+        });
         setting(general, "Inputs", "The TV's HDMI ports and Live TV", null, row -> {
             dismissNow();
             View inputs = a.findViewById(R.id.btnInputs);      // the same list the top bar's Inputs opens

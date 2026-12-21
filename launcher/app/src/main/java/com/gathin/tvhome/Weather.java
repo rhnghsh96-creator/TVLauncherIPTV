@@ -124,10 +124,11 @@ final class Weather {
         nowIcon = new ImageView(activity);
         row.addView(nowIcon, new LinearLayout.LayoutParams(px(24), px(24)));
         now = text(15, 0xF2FFFFFF);
+        now.setSingleLine(true);                   // one line always: a wrapped second line would sit under Home's news line
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
         nlp.setMarginStart(px(8));
         row.addView(now, nlp);
-        homeLine.addView(row);
+        homeLine.addView(row, new LinearLayout.LayoutParams(-2, -2));   // its own width, not the column's (the news line under it may be narrower)
         alert = now;                               // the same line: kept as a name for the contrast picker
         showSaved();
     }
@@ -640,6 +641,7 @@ final class Weather {
         String warn = has ? warning() : "";
         String line = has ? temp() + "°   " + WeatherIcon.name(kind()) + (!warn.isEmpty() ? SEP + warn : place().isEmpty() ? "" : SEP + place()) : "";
         now.setText(line);
+        homeLine.post(homeLine::requestLayout);    // a change made during a layout pass is otherwise measured late
         nowIcon.setImageDrawable(has ? new WeatherIcon(kind()) : null);
         ((View) now.getParent()).setVisibility(has ? View.VISIBLE : View.GONE);
         warned = !warn.isEmpty();

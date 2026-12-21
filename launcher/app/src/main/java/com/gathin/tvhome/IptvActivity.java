@@ -658,6 +658,9 @@ public class IptvActivity extends Activity implements Reminders.Busy {
         }
         // Everything below is for testing from a computer, and only through the IptvHooks door.
         if (!Kit.fromAdb(i, HOOKS)) return;
+        // `--es focustext "words"`: stands on the row or tile with these words (for quick screenshots).
+        final String focusWords = i.getStringExtra("focustext");
+        if (focusWords != null) Kit.focusTextSoon(this, focusWords);
         // `--ei newest 1` (or 2): what a Home row's See all does for films (or series), for checking from a computer.
         final int newestOf = i.getIntExtra("newest", -1);
         if (newestOf == Xtream.MOVIES || newestOf == Xtream.SERIES) main.postDelayed(() -> {

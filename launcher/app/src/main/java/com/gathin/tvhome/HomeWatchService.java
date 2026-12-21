@@ -254,6 +254,7 @@ public class HomeWatchService extends Service {
      */
     private void openLauncher() {
         if (SafeMode.on(this)) return;        // safe mode: Fire TV's own home stays, so the TV can't loop back here
+        if (SafeMode.onFireHome(this)) return; // Amazon's home opened on purpose from Settings: let it stay
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }

@@ -636,6 +636,7 @@ final class Profiles {
             if (view == null) return;
             ((ViewGroup) a.findViewById(android.R.id.content)).removeView(view);
             view = null;
+            a.findViewById(android.R.id.content).postDelayed(a::refreshFocusLookIfHome, 180);   // the selected app's name again
             cards.clear();
             digits.clear();
             onPin = null;

@@ -1,18 +1,66 @@
-# fire-tv-cleanup
+# TV Home: a clean Fire TV home screen with its own IPTV app
 
-**Your TV, minus the ads.** Debloat an Android TV, Google TV or Fire TV over ADB and give it a
-clean launcher with a macOS-style dock. Hand the prompt to Claude Code or any coding assistant,
-answer a few questions about which apps you use, and it does the rest on the real TV.
+**Made for people who watch IPTV, and just as good for people who don't.**
 
-Forked from [Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack), which covers Android TV
-and Google TV. This fork adds Fire TV support and the launcher features listed below.
+If you have an IPTV subscription (an Xtream Codes login: server, username and password from your provider),
+**Stage** turns it into a proper streaming app. Films, series and live channels are in one place, with posters,
+ratings, Continue Watching and New This Week. It also has favourites, a TV guide, Skip intro, subtitles,
+a switch to a backup stream when a channel fails, and live games matched to their channels.
 
-![Fire TV home screen with ads (top) and the launcher (bottom)](docs/firetv-home-before-after.jpg)
+If you don't, everything else still works: a calm home screen with no ads, **Encore** recommendations, **Sports**
+scores for your teams, weather, profiles for everyone in the house, and the apps you already use.
 
-Everything is reversible: packages are disabled, never uninstalled, and a restore script puts the
-stock launcher back.
+![Fire TV home screen with ads (top) and TV Home (bottom)](docs/firetv-home-before-after.jpg)
 
-## Quick start
+**Bring your own subscription.** The app comes with no channels, playlists or accounts, and none are sold or
+pointed to here. Each person signs in with their own provider, on their own TV.
+
+## What you get
+
+- **Home**: a full-screen photo that changes with the time of day, a dock of your apps, the clock and weather,
+  your teams' final scores and new episodes under the clock, and **Resume** to go straight back to what you were
+  watching.
+- **Stage** (IPTV): films, series and channels with posters and ratings, Continue Watching, New This Week,
+  favourites, a guide, Skip intro, subtitles, and backup streams. Watching a game, Up and Down flip between
+  live games.
+- **Encore**: things to watch next, from what you like and finish.
+- **Sports**: today's games and scores for the teams and leagues you follow. With IPTV, OK on a game tunes to it.
+- **Profiles**: one per person, with a PIN if wanted. Children's profiles have a kids lock and a bedtime.
+- **Keeps itself current** from this repo's releases (see [Updates](#updates)), and never interrupts something
+  playing.
+- **Fire TV's own home** is one click away in Settings whenever you want it.
+
+## Install
+
+Tested on Fire TV Stick 4K Max (Fire OS 8). Other Fire TV sticks and Fire TV Edition TVs should work.
+
+**1. Get the app (no computer needed).** On the Fire TV, install **Downloader** from the Amazon Appstore. Then go to
+Settings → My Fire TV → Developer options → Install unknown apps → Downloader: On. (If you don't see Developer
+options: Settings → My Fire TV → About, press OK on the device name seven times.) In Downloader, type:
+
+    https://github.com/rhnghsh96-creator/TVLauncherIPTV/releases/latest/download/tvhome.apk
+
+Install it and open **TV Home** from Your Apps. Stage, Encore and Sports all work from here.
+
+**2. Make it your Home button (one time, with a computer).** Fire OS doesn't let an app make itself the home
+screen, so this takes one step from a Mac or PC on the same Wi-Fi. On the TV: Developer options → ADB debugging:
+On, and note the address under About → Network. On the computer:
+
+    git clone https://github.com/rhnghsh96-creator/TVLauncherIPTV.git
+    cd TVLauncherIPTV && ./install.sh <tv-address>
+
+Choose *Always allow* when the TV asks. From then on the Home button opens TV Home. Everything can be undone
+with `./install.sh <tv-address> --undo`, and Amazon's own home stays on the TV.
+
+**3. Sign in to IPTV (optional).** Open Stage and choose sign-in. **Type on phone** shows a code: scan it and type
+your provider's details on your phone, so nothing has to be typed with the remote.
+
+## Extras for tinkerers
+
+The repo started as a TV clean-up kit (forked from [Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack)),
+and those tools are still here: disable Amazon's ad and telemetry apps over ADB, reversibly.
+
+### Clean-up with an AI assistant
 
 1. On the TV: Settings → Device Preferences → About → press OK on **Build** seven times → back →
    Developer options → turn on **USB debugging** (and Network/ADB debugging if your TV shows it).
@@ -25,7 +73,7 @@ stock launcher back.
 That's it. The assistant backs up, debloats, builds and installs the launcher, and verifies each
 step with screenshots from the TV. If you'd rather do it by hand, the pieces are below.
 
-## What's in the repo
+### What's in the repo
 
 | Path | What it is |
 |---|---|
@@ -36,34 +84,6 @@ step with screenshots from the TV. If you'd rather do it by hand, the pieces are
 | [`tools/disable.sh`](tools/disable.sh), [`tools/restore.sh`](tools/restore.sh) | Apply or undo a debloat list. |
 | [`examples/`](examples/) | Per-TV debloat lists. Add yours, see [CONTRIBUTING.md](CONTRIBUTING.md). |
 
-## The launcher
-
-A small native Android TV home screen (`com.gathin.tvhome`), built for sets with 1 GB of RAM:
-
-- A full-screen photo that changes with the time of day: morning, afternoon, evening and night.
-  The greeting changes with it ("Good evening, Alex").
-- A macOS-style dock of up to four apps with square icons. The focused icon grows and lifts, its
-  neighbours grow a little, and a capsule label shows its name. Press Down for the rest of your
-  apps.
-- Pin, unpin and reorder dock apps on the TV: hold OK or press Menu on an app.
-- Round buttons top right: **Inputs** (HDMI ports, AV and Live TV), **Wi-Fi** (signal bars, plus a
-  warning when there is no internet) and **Settings**. Greeting, clock and date top left, set in
-  [Open Sans](https://fonts.google.com/specimen/Open+Sans).
-- A screensaver of the same photos with a slow zoom, a crossfade every 20 seconds and a clock.
-
-Configure it in [`launcher/app/src/main/res/values/config.xml`](launcher/app/src/main/res/values/config.xml):
-the starting dock, hidden apps, Live TV package and columns. To put your name in the greeting, add
-`tvhome.userName=Alex` to `launcher/local.properties`. The YouTube, Netflix, Prime Video and AirPlay
-dock icons are trademarked logos, so they are not in the repo. Draw them locally with
-[`tools/make_dock_icons.py`](tools/make_dock_icons.py). Apps without one show their own icon.
-Build and install with
-
-```bash
-TV_HOST=192.168.1.50 launcher/build-and-install.sh
-```
-
-Needs JDK 17 and the Android SDK (platform 34, build-tools 34.0.0). On macOS:
-`brew install openjdk@17 android-commandlinetools && sdkmanager "platforms;android-34" "build-tools;34.0.0"`.
 
 ## Talking to the TV by hand
 
@@ -118,8 +138,7 @@ How it differs from Android TV:
   before yours.
 - **Settings keeps working.** Amazon's home screen also flashes up on the way into Settings, right
   after a window from Amazon's settings app. The redirect leaves that flash alone.
-- **To turn the redirect off on the TV,** press Menu on the launcher's Settings button and choose
-  **Use Amazon Home Screen**.
+- **To open Amazon's own home,** use Settings → Fire TV's own home. The Home button brings TV Home back.
 - **ADB turns off when the TV restarts.** Turn **ADB debugging** back on in Developer Options
   before you connect again.
 - **Some packages are protected.** Fire OS refuses to disable the four packages listed in the

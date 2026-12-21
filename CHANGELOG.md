@@ -3,7 +3,7 @@
 Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
 (once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
 
-## 2026.12.20 · first public release
+## 2026.12.21 · first public release
 
 ### New
 - **Updates over Wi-Fi.** The app checks this repo's latest release once a day and from Settings → Check for
@@ -14,6 +14,8 @@ Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the
   the IPTV account or network addresses, stay on the TV, and only the newest 10 are kept.
 - **One build for everyone.** The published build carries no names, photos or places. A TV that had a personal
   build keeps its profiles, photos, teams, weather place and IPTV sign-in when it updates to this one.
+- **Fire TV's own home** in Settings: opens Amazon's home screen; the Home button brings TV Home back.
+- **Resume** just says Resume; the title and time left show under it when you move onto it.
 - **Safe mode.** Three crashes within ten minutes and Home opens a plain recovery screen: check for an update, send
   the problem report, open Fire TV's own home, or try again. A bad update can't lock a TV out.
 - **Early updates.** New versions go first to TVs with Settings → Early updates on, and to everyone a few days later.
@@ -46,6 +48,11 @@ Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the
   refuse every update); two checks at once no longer overwrite each other; a failed install is cleaned up.
 - Problem reports: waking from sleep is no longer reported as a freeze; the IPTV server's name is hidden even where
   it appears without a link.
+- The app name above the selected dock app no longer overlaps the app's icon, and it shows again after Home or
+  "Who's watching?".
+- The weather line under the clock is no longer cut to the width of the news line under it.
+- `install.sh` installs the newest release (checked against its checksum) instead of needing Java and the
+  Android tools; `--build` still builds from source.
 - Home's news line can't show a grown-up's scores on a child's profile after a quick profile switch.
 
 ### Known issues

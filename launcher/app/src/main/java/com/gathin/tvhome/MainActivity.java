@@ -478,6 +478,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         // Hide the glass when focus leaves the tiles.
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldF, newF) -> {
+            if (newF == btnResume || oldF == btnResume) showResumeTip(newF == btnResume);
             boolean onTile = newF != null && newF.getId() == R.id.card;
             if (!onTile) {
                 hideGlass();
@@ -489,6 +490,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        SafeMode.fireHomeDone(this);          // back on TV Home: Amazon's home is no longer wanted
         instance = new java.lang.ref.WeakReference<>(this);
         Reminders.inFront(this);
         Reminders.schedule(this);           // the Guide's reminders, set again if the app was stopped
@@ -816,6 +818,43 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Everything below is for testing from a computer, and only through the Hooks door.
         if (!Kit.fromAdb(intent, HOOKS)) return;
         if (intent.getBooleanExtra("edit", false)) grid.postDelayed(this::startEdit, 400);
+        // For quick screenshots of the newer screens:
+        //   --ez extraspage true        Settings → More (the switches, and THIS APP at the end)
+        //   --es profilepage ID         a profile's page (a child's has Bedtime); "kid": the first child's
+        //   --ez reportqr true          the problem report's QR code (saving one first if there is none)
+        //   --es newstext "words"       the line under the clock says these words for a minute
+        //   --es focustext "words"      then stands on the row with these words, scrolled into view
+        if (intent.getBooleanExtra("extraspage", false)) grid.postDelayed(() -> {
+            if (picker.isOpen()) picker.close();
+            if (sheet.isOpen()) sheet.dismissNow();
+            sheet.show(sheet::extrasPage, null);
+        }, 300);
+        String askedPage = intent.getStringExtra("profilepage");
+        if ("kid".equals(askedPage)) {                     // the first child's profile, whatever its id
+            askedPage = null;
+            for (String[] p : Profiles.all(this)) if ("1".equals(p[2])) {
+                askedPage = p[0];
+                break;
+            }
+        }
+        final String pageOf = askedPage;
+        if (pageOf != null) grid.postDelayed(() -> {
+            if (picker.isOpen()) picker.close();
+            if (sheet.isOpen()) sheet.dismissNow();
+            sheet.show(() -> sheet.profilePage(pageOf, null), null);
+        }, 300);
+        if (intent.getBooleanExtra("reportqr", false)) grid.postDelayed(() -> {
+            if (sheet.isOpen()) sheet.dismissNow();
+            if (Reports.newest() == null) Reports.saveNow("screenshot");   // a report to show: this TV's, scrubbed
+            ReportQr.show(this);
+        }, 300);
+        final String newsWords = intent.getStringExtra("newstext");
+        if (newsWords != null && news != null) grid.postDelayed(() -> {
+            if (sheet.isOpen()) sheet.dismissNow();
+            HomeNews.pin(news, newsWords);
+        }, 300);
+        final String focusWords = intent.getStringExtra("focustext");
+        if (focusWords != null) Kit.focusTextSoon(this, focusWords);
         // `--ei trywp N` shows wallpaper N until the launcher restarts (for checking glass against any picture).
         if (intent != null && intent.getIntExtra("trywp", -1) >= 0) previewWallpaper(intent.getIntExtra("trywp", -1));
         if (intent != null && intent.getBooleanExtra("panel", false)) grid.postDelayed(this::showControlCenter, 400);
@@ -1036,6 +1075,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         root.offsetDescendantRectToMyCoords(card, r);
         r.offset(0, -dy);
         showHero(position, r);
+        // The first place is worked out ahead (the icon still growing, the row still gliding); once both have
+        // settled the name goes where the icon really is, so it can never sit on the icon's top edge.
+        final int at = position;
+        heroName.removeCallbacks(heroSettle);
+        heroSettle = () -> {
+            if (card.isAttachedToWindow() && heroName.getAlpha() > 0f) placeHeroOver(card);
+        };
+        heroName.postDelayed(heroSettle, 260);
+    }
+
+    private Runnable heroSettle;
+
+    /** The name above `card` as it is drawn now (grown and lifted), 8 dp clear of its top edge. */
+    private void placeHeroOver(View card) {
+        float[] box = {0, 0, card.getWidth(), card.getHeight()};
+        card.getMatrix().mapPoints(box);                   // the icon's own scale and lift
+        int[] c = new int[2], o = new int[2];
+        ((View) card.getParent()).getLocationInWindow(c);  // the parent's place, the dock's glide included
+        root.getLocationInWindow(o);
+        float left = c[0] - o[0] + card.getLeft() + box[0], right = c[0] - o[0] + card.getLeft() + box[2];
+        float top = c[1] - o[1] + card.getTop() + box[1];
+        float edge = 48 * density, w = heroName.getMeasuredWidth();
+        heroName.setX(Math.max(edge, Math.min((left + right) / 2f - w / 2f, root.getWidth() - edge - w)));
+        heroName.setY(top - 8 * density - heroName.getMeasuredHeight());
     }
 
     private boolean dockResting;
@@ -1734,7 +1797,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final int pos = Math.max(0, Math.min(position, adapter.getItemCount() - 1));
         RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
         if (vh != null) {
-            vh.itemView.findViewById(R.id.card).requestFocus();
+            View card = vh.itemView.findViewById(R.id.card);
+            boolean had = card.isFocused();
+            card.requestFocus();
+            if (had) onTileFocused(pos, card);     // focus that does not move sends no news: show its name and glow again
             return;
         }
         // Not laid out yet: scroll there, then focus once the scroll settles.
@@ -2477,6 +2543,49 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (btnTonight.getVisibility() != want) btnTonight.post(() -> btnTonight.setVisibility(want));
     }
 
+    /** What the Resume button goes back to ("Dune: Part Two · 1h 12m left"), shown under it while selected; "" for none. */
+    private String resumeDetail = "";
+    private TextView resumeTip;
+
+    /** The label under the Resume button: shown while the button is selected and has a title to say, else hidden. */
+    private void showResumeTip(boolean on) {
+        android.widget.FrameLayout content = findViewById(android.R.id.content);
+        if (resumeTip == null) {
+            if (!on) return;
+            resumeTip = new TextView(this);
+            resumeTip.setTextColor(0xF2FFFFFF);
+            resumeTip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+            resumeTip.setSingleLine(true);
+            resumeTip.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            resumeTip.setMaxWidth((int) (440 * density));
+            resumeTip.setPadding((int) (14 * density), (int) (7 * density), (int) (14 * density), (int) (8 * density));
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setCornerRadius(12 * density);
+            g.setColor(0xE6141519);
+            g.setStroke(Math.max(1, (int) density), 0x2EFFFFFF);
+            resumeTip.setBackground(g);
+            resumeTip.setAlpha(0f);
+            content.addView(resumeTip, new android.widget.FrameLayout.LayoutParams(-2, -2));
+        }
+        final boolean show = on && !resumeDetail.isEmpty() && btnResume.getVisibility() == View.VISIBLE && !musicOnBar;
+        resumeTip.animate().cancel();
+        if (!show) {
+            resumeTip.animate().alpha(0f).setDuration(120).start();
+            return;
+        }
+        resumeTip.setText(resumeDetail);
+        resumeTip.measure(View.MeasureSpec.makeMeasureSpec((int) (440 * density), View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED);
+        int[] b = new int[2], c = new int[2];
+        btnResume.getLocationInWindow(b);
+        content.getLocationInWindow(c);
+        float x = b[0] - c[0] + btnResume.getWidth() / 2f - resumeTip.getMeasuredWidth() / 2f;
+        x = Math.max(24 * density, Math.min(x, content.getWidth() - resumeTip.getMeasuredWidth() - 24 * density));
+        resumeTip.setX(x);
+        resumeTip.setY(b[1] - c[1] + btnResume.getHeight() + 10 * density);
+        resumeTip.bringToFront();
+        resumeTip.animate().alpha(1f).setDuration(160).start();
+    }
+
     /** What IPTV played last, when the Resume button goes back to it (see resumeWords); else null. */
     private IptvStore.Seen resumeIptv;
 
@@ -2500,7 +2609,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (words != null && small) words = "\u25B6  " + (last.dur <= 0 ? HomeChannels.shortName(last.name) : last.name);
         }
         if (words == null) words = (small ? "\u25B6  " : "Resume ") + label;
+        // IPTV: the button says just "Resume" (or "Next"); the title and time left show under it while it is selected.
+        resumeDetail = "";
+        if (resumeIptv != null && !small) {
+            int dot = words.indexOf(" \u00B7 ");
+            if (dot > 0) {
+                resumeDetail = words.substring(dot + 3);
+                words = words.substring(0, dot);
+            }
+        } else if (resumeIptv != null) {
+            resumeDetail = words.substring(3);
+            words = "\u25B6  Resume";
+        }
         if (!words.contentEquals(btnResume.getText())) btnResume.setText(words);
+        if (btnResume.isFocused()) showResumeTip(true);
         btnResume.setSingleLine(true);
         btnResume.setEllipsize(android.text.TextUtils.TruncateAt.END);
         // Short enough that Search, Resume, the face and the gear all fit beside the date on a 960 dp wide screen
@@ -2589,6 +2711,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * Control Center goes, the selector comes back to a tile that may not change focus at all, so nothing else would
      * place the ring: it stayed where the tile was before the grid slid back (seen on the TV after Home).
      */
+    /**
+     * Back in front (Home pressed, "Who's watching?" closed, back from an app): a tile that kept the selector gets no
+     * focus news, so its name above it and its glow are shown again here.
+     */
+    @Override
+    public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (has && grid != null) grid.postDelayed(this::refreshFocusLookIfHome, 180);
+    }
+
+    void refreshFocusLookIfHome() {
+        if (!homeCleared && !quietNow && (picker == null || !picker.isOpen()) && (sheet == null || !sheet.isOpen())) refreshFocusLook();
+    }
+
     private void refreshFocusLook() {
         View f = getCurrentFocus();
         if (f == null || f.getId() != R.id.card || lastFocused < 0 || editMode) return;
@@ -2648,8 +2784,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             focusBeforeHide = null;
             boolean isTile = back != null && back.getId() == R.id.card;
             // A tile only if it still shows the same app (the grid may have been rebuilt while a page was up).
+            boolean had = back != null && back.isFocused();
             if (back != null && back.isAttachedToWindow() && (!isTile || adapter.pkgAt(lastFocused).equals(pkgBeforeHide))
-                    && back.requestFocus()) return;
+                    && back.requestFocus()) {
+                if (had && isTile) onTileFocused(lastFocused, back);   // the same tile: no focus news, so its name again
+                return;
+            }
             focusTile(lastFocused);
         }
     }

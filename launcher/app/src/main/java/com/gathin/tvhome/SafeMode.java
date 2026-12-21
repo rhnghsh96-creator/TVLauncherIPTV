@@ -31,6 +31,32 @@ final class SafeMode {
         s.edit().putString("crashes", add(s.getString("crashes", ""), System.currentTimeMillis())).commit();
     }
 
+    /**
+     * Fire TV's own home, opened on purpose (Settings → Fire TV's own home): TV Home's watchers leave it alone for
+     * 30 minutes, or until TV Home shows again (the remote's Home button still brings TV Home back at once).
+     */
+    static void openFireHome(android.app.Activity a) {
+        a.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putLong("fire_home_at", System.currentTimeMillis()).commit();
+        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .setPackage("com.amazon.tv.launcher").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            a.startActivity(i);
+        } catch (RuntimeException e) {
+            fireHomeDone(a);
+            a.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    }
+
+    static boolean onFireHome(Context c) {
+        long at = c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getLong("fire_home_at", 0), now = System.currentTimeMillis();
+        return at > 0 && at <= now && now - at < 30 * 60_000L;
+    }
+
+    static void fireHomeDone(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+        if (p.contains("fire_home_at")) p.edit().remove("fire_home_at").apply();
+    }
+
     static boolean on(Context c) {
         return tripped(c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("crashes", ""), System.currentTimeMillis());
     }
