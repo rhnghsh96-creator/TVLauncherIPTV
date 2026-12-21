@@ -68,12 +68,24 @@ public final class ShellMain {
                     // logcat could not start or its pipe broke: wait and try again, never give up for good.
                     System.out.println("tvhome_home: sleep watch retrying: " + e.getClass().getSimpleName());
                 }
-                if (apk != null && !apk.exists()) System.exit(0);
+                if (apk != null && !apk.exists()) restartOrEnd();
                 try { Thread.sleep(2000); } catch (InterruptedException e) { return; }
             }
         }, "sleep-watch");
         sleepWatch.setDaemon(true);
         sleepWatch.start();
+        // The app updated (or removed): its file is gone. A helper left running from the old file stays alive but
+        // stops noticing Home presses, so it starts again from the new file (or ends) within five seconds.
+        if (apk != null) {
+            Thread apkWatch = new Thread(() -> {
+                while (true) {
+                    try { Thread.sleep(5000); } catch (InterruptedException e) { return; }
+                    if (!apk.exists()) restartOrEnd();
+                }
+            }, "apk-watch");
+            apkWatch.setDaemon(true);
+            apkWatch.start();
+        }
         while (true) {
             // ActivityManager's (Fire OS 8: ActivityTaskManager's) START lines are in the system buffer only.
             String[] cmd = sdk >= 30
@@ -168,6 +180,42 @@ public final class ShellMain {
             for (int i = 0; i < types.length; i++) if (types[i] == String.class) { call[i] = "com.android.shell"; break; }
         }
         return new Starter(svc, start, call);
+    }
+
+    /**
+     * The app's file is gone. Uninstalled: the helper ends with it. Updated (the app now lives at a new path):
+     * a fresh helper starts from the new copy a few seconds after this one ends, as fast-home.sh starts it.
+     */
+    static void restartOrEnd() {
+        String path = null;
+        try {
+            Process p = new ProcessBuilder("pm", "path", "com.gathin.tvhome").redirectErrorStream(true).start();
+            java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+            for (String line; (line = r.readLine()) != null; ) {
+                String at = newPath(line);
+                if (at != null) path = at;
+            }
+            p.waitFor();
+        } catch (Exception e) {
+            System.out.println("tvhome_home: pm path failed: " + e.getClass().getSimpleName());
+        }
+        if (path != null && new File(path).exists()) {
+            try {
+                new ProcessBuilder("sh", "-c", "sleep 4; CLASSPATH=" + path + " nohup app_process /system/bin "
+                        + "--nice-name=tvhome_home com.gathin.tvhome.ShellMain " + path + " >/dev/null 2>&1 &").start();
+                System.out.println("tvhome_home: updated, starting again from the new copy");
+            } catch (Exception e) {
+                System.out.println("tvhome_home: restart failed: " + e.getClass().getSimpleName());
+            }
+        }
+        System.exit(0);
+    }
+
+    /** "package:/data/app/…/base.apk" → that path; null for anything else (only plain path characters pass). */
+    static String newPath(String line) {
+        if (line == null || !line.startsWith("package:/data/app/")) return null;
+        String at = line.substring("package:".length()).trim();
+        return at.matches("[A-Za-z0-9/._=~+-]+") && at.endsWith(".apk") && !at.contains("..") ? at : null;
     }
 
     private static final Pattern FROM_UID = Pattern.compile("from uid (1000|0)\\b");

@@ -50,6 +50,8 @@ Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the
   it appears without a link.
 - The app name above the selected dock app no longer overlaps the app's icon, and it shows again after Home or
   "Who's watching?".
+- After an update the Home helper starts again by itself, so the Home button stays instant (it used to need a
+  computer to start it again).
 - The weather line under the clock is no longer cut to the width of the news line under it.
 - `install.sh` installs the newest release (checked against its checksum) instead of needing Java and the
   Android tools; `--build` still builds from source.
