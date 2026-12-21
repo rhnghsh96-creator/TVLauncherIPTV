@@ -305,6 +305,16 @@ public class HomeWatchService extends Service {
             }
             ensureRunning(ctx);
             Reminders.schedule(ctx);          // the Guide's reminders: alarms do not survive a restart or an update
+            // Updated (from the app's own Install screen, so the viewer was in it): installing stopped the app and left
+            // Amazon's home in front. TV Home comes back by itself, unless safe mode or Amazon's home was chosen.
+            if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction()) && !SafeMode.on(ctx) && !SafeMode.onFireHome(ctx)) {
+                try {
+                    ctx.startActivity(new Intent(ctx, MainActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+                } catch (RuntimeException e) {
+                    android.util.Log.w("HomeWatch", "after update: " + e.getClass().getSimpleName());
+                }
+            }
         }
     }
 }
