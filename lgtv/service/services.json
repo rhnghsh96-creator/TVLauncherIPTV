@@ -1,0 +1,1 @@
+{ "id": "com.tvhome.stage.phone", "description": "Type on your phone, for Stage", "services": [ { "name": "com.tvhome.stage.phone", "description": "Type on your phone" } ] }

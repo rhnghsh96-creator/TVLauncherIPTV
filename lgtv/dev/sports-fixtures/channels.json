@@ -1,0 +1,15 @@
+{"note": "Channel names written the way providers write them. Categories 91 (adult) and names of only separators must never be picked.",
+ "cats": [["90", "UK| SPORTS"], ["91", "XXX | ADULTS 18+"], ["92", "US| SPORTS"], ["93", "PPV EVENTS"], ["94", "ENGLISH | 4K"]],
+ "live": [
+  ["90", "##### UK SPORTS #####"], ["90", "UK: SKY SPORTS MAIN EVENT FHD"], ["90", "UK: SKY SPORTS MAIN EVENT HD"], ["94", "UK: SKY SPORTS MAIN EVENT 4K"],
+  ["90", "UK: SKY SPORTS PREMIER LEAGUE FHD"], ["90", "UK| Sky Sports PL ᴴᴰ"], ["90", "UK: SKY SPORTS F1 FHD"], ["94", "UK: SKY SPORTS F1 4K"], ["90", "UK: SKY SPORTS NFL HD"], ["90", "UK: SKY SPORTS NEWS HD"],
+  ["90", "UK: TNT SPORTS 1 FHD"], ["90", "UK: TNT SPORTS 1 4K"], ["90", "UK: TNT SPORTS 2 HD"], ["90", "UK: SKY SPORTS FOOTBALL HD"], ["90", "DE: SKY SPORT F1 HD"],
+  ["93", "UK: EPL 04 | Tottenham v Bournemouth 15:00"], ["93", "UK: EPL 05 | Spurs vs AFC Bournemouth (2026-12-26 10:00)"], ["93", "UK: EPL 06 | Everton v Sunderland 03/11 15:00"], ["93", "Everton v Sunderland (Replay)"], ["93", "WSL: Everton Women v Sunderland Women"],
+  ["91", "Everton v Sunderland LIVE"], ["91", "FOX"], ["93", "==== Fulham v Brighton ===="],
+  ["92", "##### USA #####"], ["92", "US: USA NETWORK HD"], ["92", "USA NETWORK FHD"], ["92", "US: ESPN HD"], ["92", "US: ESPN FHD"], ["92", "ESPN"], ["92", "US: ESPN 2 HD"], ["92", "US: ESPNU"], ["92", "US: ESPN NEWS"], ["92", "MX: ESPN HD"],
+  ["92", "US: ABC 7 NEW YORK HD"], ["92", "US: FOX WNYW New York HD"], ["92", "US: FOX NEWS CHANNEL HD"], ["92", "US: FOX SPORTS 1 HD"], ["92", "US: CBS WCBS New York"], ["92", "US: TNT HD"], ["92", "US: NFL NETWORK HD"],
+  ["93", "US (NFL 03) | Eagles x Cowboys 8:20 PM"], ["93", "US (NFL 04) | Eagles vs Cowboys @ Oct 24 8:20 PM"], ["93", "(NFL 07) |  (2098-12-31 08:00:01)"], ["93", "US (NFL 09) | Bengals at Colts (2026-12-26 16:30:00)"], ["93", "US (NFL 10) | Bengals at Colts (2026-10-02 13:00:00)"],
+  ["92", "US: NBA TV HD"], ["92", "NBA Game 4 (Local only during live events)"], ["92", "NBA Game 12"], ["93", "(NBA 23) | Bulls vs Suns (Suns In_Arena) (2026-10-07 20:00:15)"], ["92", "TR: NBA TV HD"],
+  ["93", "F1 | Abu Dhabi Grand Prix - Race (2026-12-27 09:00)"], ["93", "F1 | Abu Dhabi Grand Prix - Qualifying (2026-12-26 10:00)"], ["93", "F1 | Abu Dhabi Grand Prix - FP3 (2026-12-26 06:30)"],
+  ["92", "LaLiga 02 | Atletico Madrid vs Barcelona"], ["92", "★★★★★"], ["92", "▬▬▬ KIDS ▬▬▬"], ["92", "•"], ["92", "24/7 FRIENDS"]
+ ]}

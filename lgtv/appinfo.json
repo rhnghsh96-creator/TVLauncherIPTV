@@ -1,0 +1,13 @@
+{
+    "id": "com.tvhome.stage",
+    "version": "1.5.0",
+    "vendor": "TV Home",
+    "type": "web",
+    "main": "index.html",
+    "title": "Stage",
+    "icon": "icon.png",
+    "largeIcon": "largeIcon.png",
+    "resolution": "1920x1080",
+    "disableBackHistoryAPI": true,
+    "bgColor": "#0b0c10"
+}

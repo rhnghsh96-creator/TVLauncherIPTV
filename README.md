@@ -63,6 +63,11 @@ with `./install.sh <tv-address> --undo`, and Amazon's own home stays on the TV.
 **3. Sign in to IPTV (optional).** Open Stage and choose sign-in. **Type on phone** shows a code: scan it and type
 your provider's details on your phone, so nothing has to be typed with the remote.
 
+## On an LG TV
+
+Stage also runs on LG TVs by itself, without a stick: see [lgtv/README.md](lgtv/README.md). It is installed once from a
+computer and then updates itself.
+
 ## Extras for tinkerers
 
 The repo started as a TV clean-up kit (forked from [Gathin23/tv-vibehack](https://github.com/Gathin23/tv-vibehack)),

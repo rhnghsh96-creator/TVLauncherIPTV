@@ -3,6 +3,15 @@
 Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
 (once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
 
+## Stage for LG 1.5 · 25 December 2026
+
+- **Stage on LG TVs**, new: films, series, live TV, TV guide with reminders and catch-up, sports, Encore, profiles, and a
+  player with Skip intro, subtitles, sleep timer and automatic backups. See `lgtv/README.md`.
+- **Updates itself** from this page, signed, falling back to the installed version if an update doesn't start.
+- With LG's Magic Remote: point at and drag along the timeline, and scroll with the wheel. Red keeps the picture in a
+  corner while you browse.
+- Known: LG's player refuses some sound formats a Fire TV plays. Voice and showing an HDMI input in a corner are trials.
+
 ## 2026.12.21 · first public release
 
 ### New

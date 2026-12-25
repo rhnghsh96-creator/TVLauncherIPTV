@@ -35,3 +35,9 @@ launcher/app/src/*/
 !launcher/app/src/public/
 # Working notes (who, which TV, what happened when): kept on this Mac.
 notes/
+
+# Stage for LG: the private person folder and the file made from it; packaged builds
+lgtv/private/
+lgtv/js/person.js
+lgtv/dist/
+lgtv/dev/media/

@@ -22,6 +22,7 @@ check_tree() {   # $1 = a commit, or "" for what's staged/tracked now
     case "$f" in
       *.jks|*.keystore|*adbkey*|*local.properties|*people.local.gradle|*privacy-words) say "${ref:-now}: a private file: $f";;
       launcher/app/src/main/res/*) ;;   # the app's own artwork (icons, wallpapers) is checked by the words below only
+      lgtv/icon.png|lgtv/largeIcon.png) ;;   # Stage for LG's app icons: the same Stage art as the launcher's
       *.jpg|*.jpeg|*.png|*.webp|*.heic)
         case "$f" in docs/screens/*|docs/*.png|docs/*.jpg) ;; *) say "${ref:-now}: a photo outside the app's artwork: $f";; esac;;
     esac
