@@ -362,3 +362,35 @@ body { position: relative; width: 1920px; height: 1080px; overflow: hidden; back
 .row-arrow { position: absolute; top: 50%; width: 76px; height: 76px; margin-top: -30px; border-radius: 50%; background: rgba(20,21,26,.92); display: flex; align-items: center; justify-content: center; font-size: 38px; opacity: 0; transition: opacity .15s; z-index: 4; }
 .row-arrow.left { left: 0; } .row-arrow.left .icon { transform: scaleX(-1); } .row-arrow.right { right: 0; }
 .row-arrow:hover { opacity: 1; background: #fff; color: #101216; }
+
+/* ---- Encore: one answer, then small posters; names only where the selector is, as on an Apple TV ---- */
+.segments { display: inline-flex; background: rgba(255,255,255,.07); border-radius: 32px; padding: 6px; margin: 4px 0 24px; }
+.segments .chip { background: none; margin: 0; padding: 0 30px; font-size: 24px; }
+.segments .chip.current { background: rgba(255,255,255,.2); } .segments .chip.on { background: #fff; color: #101216; transform: none; }
+.compact .poster { width: 160px; } .compact .poster .art { width: 160px; height: 240px; border-radius: 12px; }
+.compact .tile { margin-right: 22px; }
+.compact .grid .tile { margin: 0 22px 14px 0; }
+.compact .poster .name { font-size: 20px; margin-top: 12px; opacity: 0; } .compact .poster .meta { font-size: 18px; opacity: 0; white-space: nowrap; }
+.compact .poster.on .name, .compact .poster.on .meta { opacity: 1; overflow: visible; text-overflow: clip; width: max-content; max-width: 420px; position: relative; text-shadow: 0 0 8px #0b0c10, 0 0 8px #0b0c10; }
+.compact .poster.on { z-index: 5; transform: scale(1.1); }
+.compact .row { margin-bottom: 4px; } .compact .row-title { font-size: 28px; }
+.compact .initials { font-size: 30px; }
+.rank { position: absolute; left: 0; bottom: 0; min-width: 48px; padding: 4px 10px 2px; font-family: "Outfit", sans-serif; font-size: 30px; font-weight: 600; background: rgba(8,9,12,.82); border-top-right-radius: 14px; text-align: center; }
+.pick { position: relative; height: 430px; border-radius: 28px; overflow: hidden; margin-bottom: 26px; background: #14151c; }
+.pick-art { position: absolute; inset: 0; background: center 25% / cover no-repeat; opacity: 0; transition: opacity .6s; } .pick-art.has { opacity: 1; }
+.pick-art.tall { background-size: auto 180%; filter: blur(14px) brightness(.6); }
+.pick::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,9,12,.93) 0%, rgba(8,9,12,.62) 42%, rgba(8,9,12,0) 78%); }
+.pick-words { position: absolute; left: 48px; bottom: 40px; width: 900px; z-index: 1; }
+.pick-why { font-size: 22px; color: rgba(255,255,255,.72); }
+.pick-title { font-family: "Outfit", sans-serif; font-size: 58px; font-weight: 600; line-height: 1.06; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pick-facts { font-size: 22px; color: rgba(255,255,255,.75); }
+.pick-story { font-size: 22px; line-height: 1.4; color: rgba(255,255,255,.75); margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pick .acts { margin-top: 24px; align-items: center; }
+.moods { display: flex; flex-wrap: wrap; padding: 8px; }
+.mood { width: 410px; height: 190px; margin: 0 24px 24px 0; padding: 28px; border-radius: 24px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .14s; background: linear-gradient(135deg, #2c3350, #191c2b); }
+.mood.m1 { background: linear-gradient(135deg, #4a2c46, #231825); } .mood.m2 { background: linear-gradient(135deg, #22463f, #14211f); } .mood.m3 { background: linear-gradient(135deg, #503722, #241a13); } .mood.m4 { background: linear-gradient(135deg, #263f5c, #141d29); } .mood.m5 { background: linear-gradient(135deg, #4b2a2a, #221515); }
+.mood.bright { background: linear-gradient(135deg, #6d5bd0, #c2518a); }
+.mood-name { font-family: "Outfit", sans-serif; font-size: 32px; font-weight: 500; } .mood-what { font-size: 21px; color: rgba(255,255,255,.65); margin-top: 6px; }
+.mood.on { transform: scale(1.05); box-shadow: 0 0 0 5px #fff, 0 16px 40px rgba(0,0,0,.6); }
+.compact .poster, .compact .poster .art { width: 156px; } .compact .poster .art { height: 234px; }
+.compact .tile, .compact .grid .tile { margin-right: 20px; }

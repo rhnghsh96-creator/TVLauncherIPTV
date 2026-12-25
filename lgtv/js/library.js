@@ -301,7 +301,7 @@ var Library = (function () {
     }).catch(function () { return null; });
   }
 
-  return { collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
+  return { knownCount: function () { return Math.floor(Object.keys(known).length / 200); }, collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
     changed: function () { shownCache = {}; facts = new WeakMap(); }, langs: langs, quick: quick, hiddenCats: hiddenCats, languagesFound: languagesFound, genresFound: genresFound,
     view: view, setView: setView, filtersOn: filtersOn, filterWords: filterWords, SORTS: SORTS, SHORT: SHORT, QUALITIES: QUALITIES, RATINGS: RATINGS, YEARS: YEARS, cap: cap,
     loadKnown: loadKnown, lookUp: lookUp, info: info, facts: facts2, score: score, imdb: imdb, tomato: tomato, genres: genres, picture: picture, waiting: function () { return waiting.length; }, like: like, sameChannel: sameChannel };

@@ -60,6 +60,13 @@
     if (Player.open()) return;
     var prev = stack.pop();
     if (prev) { app._draw = prev.draw; prev.draw(); toSpot(prev.spot); return; }
+    // Deep in a page, Back goes to its top first; once more leaves it.
+    var body = app.querySelector('.body'), wrap = app.querySelector('.grid-wrap'), now = app.querySelector('.tab.current');
+    if (now && Nav.current() !== now && ((body && body.scrollTop > 500) || (wrap && wrap.scrollTop > 500))) {
+      [body, wrap].forEach(function (e) { if (e) e.scrollTop = 0; });
+      Nav.focus(now);
+      return;
+    }
     if (tab !== 'home') { tab = 'home'; go(home, true); return; }
     askLeave();
   }
@@ -262,6 +269,8 @@
     if (on === 'last') { var last = byId(Library.channels(), 'stream_id', Store.recentLive()[0]); if (last) playLive(last, Store.recentLive().map(function (i) { return byId(Library.channels(), 'stream_id', i); }).filter(Boolean)); }
     else if (on && DRAW[on]) openTab(on);
     devWarning();
+    var hints = Store.get('hints', 0);
+    if (hints < 3) { Store.set('hints', hints + 1); setTimeout(function () { if (tab === 'home' && !Player.on()) toast('Hold OK on anything for more', 5000); }, 6000); }
     welcomeDone();
     setTimeout(checkEpisodes, 15000);
     // Scores, genres and people for the whole library, slowly, so filters and search know them.
@@ -347,6 +356,7 @@
   function home() {
     var f = frame('home');
     var body = f.body;
+    if (heroVer !== Taste.version()) { heroVer = Taste.version(); heroPicks = []; }
     var heroBox = h('div', 'hero');
     body.appendChild(heroBox);
     drawHero(heroBox);
@@ -386,12 +396,15 @@
     scoreLater((newFilms.length >= 4 ? newFilms : newest.slice(0, 30)).concat(newSeries));
 
     var slot = h('div'); body.appendChild(slot);        // Encore's rows join when the lists are in
-    encoreRows(slot, ['audience', 'binge'], 'Encore  ·  ');
+    var picks = Taste.picks(30);
+    UI.row(slot, 'Picked for You', picks, function (x) { return tileFor(x); }, Taste.known() ? 'It follows what you watch, search for and like' : 'Highly rated');
+    Library.lookUp(Taste.titles(), null, true);
 
     Nav.screen(app, heroBox.querySelector('.f') || body.querySelector('.f') || f.tab);
   }
 
   /** The hero: up to five picks (Encore's, on the provider, unseen; until they come, the newest films), one at a time. */
+  var heroVer = '';
   function drawHero(box) {
     var draw = function () {
       var p = heroPicks[heroAt];
@@ -403,7 +416,7 @@
       UI.backdrop(bg, art);
       box.appendChild(bg);
       var w = h('div', 'hero-words');
-      w.appendChild(h('div', 'hero-kicker', isPick ? 'Recommended for you' : 'New on your provider'));
+      w.appendChild(h('div', 'hero-kicker', p.why || (isPick ? 'Recommended for you' : 'New on your provider')));
       w.appendChild(h('div', 'hero-title', isPick ? p.t.title : UI.clean(x.name).replace(/\s*\([^)]*\)\s*$/, '')));
       var facts = [p.kind === 'film' ? 'Film' : 'Series', isPick ? p.t.year : year(x)];
       if (isPick && p.t.imdb) facts.push('IMDb ' + p.t.imdb.toFixed(1));
@@ -426,6 +439,10 @@
     };
     if (!heroPicks.length) {
       heroAt = 0;
+      heroPicks = Taste.picks(60).map(function (x) { var k = Library.info(x); return k && k.b ? { kind: x.series_id != null ? 'series' : 'film', x: x, t: { title: UI.clean(x.name).replace(/\s*\([^)]*\)\s*$/, ''), year: Library.of(x).year, imdb: k.i, rt: k.r, backdrop: Library.picture(k, 'b'), desc: k.s }, why: Taste.reason(x) } : null; }).filter(Boolean).slice(0, 5);
+      if (heroPicks.length < 3) heroPicks = [];
+    }
+    if (!heroPicks.length) {
       heroPicks = Library.sorted(Library.shown('films'), 0).slice(0, 5).map(function (x) { return { kind: 'film', x: x }; });
     }
     draw();
@@ -470,30 +487,143 @@
 
   // ---- Encore -------------------------------------------------------------------------------------------
 
-  var GROUPS = [['smart', 'Smart picks'], ['mood', 'In the mood for'], ['genre', 'Genres'], ['because', 'Because you watched'], ['mine', 'Liked & watched'], ['kid', 'For the little ones']];
+  var GROUPS = [['you', 'For You'], ['top', 'Top 100'], ['mood', 'Moods'], ['new', 'New'], ['mine', 'My List']];
 
   function encoreTab(group) {
-    group = group || 'smart';
+    group = group || 'you';
     var f = frame('encore');
-    var chips = h('div', 'chips');
+    f.body.classList.add('encore');
+    var chips = h('div', 'segments');
     GROUPS.forEach(function (g) {
       chips.appendChild(Nav.make(h('div', 'chip' + (g[0] === group ? ' current' : ''), g[1]), function () {
         app._draw = function () { encoreTab(g[0]); };
         encoreTab(g[0]);
       }));
     });
-    chips.appendChild(Nav.make(h('div', 'chip bright', 'Surprise me'), surprise));
     f.body.appendChild(chips);
-    var head = h('div', 'encore-head');
-    head.appendChild(h('div', 'encore-title', GROUPS.filter(function (g) { return g[0] === group; })[0][1]));
-    head.appendChild(h('div', 'encore-sub', group === 'because' || group === 'mine' ? 'From what you watch on this TV' : 'Public lists  ·  ' + Profile.countryName() + '  ·  only titles your provider has'));
-    f.body.appendChild(head);
-    var box = h('div');
+    var box = h('div', 'compact');
     f.body.appendChild(box);
-    if (group === 'because') because(box);
-    else if (group === 'mine') mine(box);
-    else encoreRows(box, Encore.LISTS.filter(function (l) { return l[4] === group; }).map(function (l) { return l[0]; }), '');
-    Nav.screen(app, chips.querySelector('.current'));
+    ({ you: forYou, top: topPage, mood: moodPage, 'new': newPage, mine: mine })[group](box);
+    if (!box.contains(Nav.current())) Nav.screen(app, chips.querySelector('.current'));
+  }
+
+  function tileFor(x, meta) { return x.series_id != null ? seriesTile(x, meta) : filmTile(x, meta); }
+
+  /** One good answer to "what shall we watch?", and one row to choose from instead. */
+  var pickAt = 0, pickVer = '';
+  function forYou(box) {
+    Library.lookUp(Taste.titles(), null, true);
+    if (pickVer !== Taste.version()) { pickVer = Taste.version(); pickAt = 0; }
+    var list = Taste.picks(60), x = list[pickAt % Math.max(1, list.length)];
+    if (!x) { box.appendChild(h('div', 'empty', 'Nothing to suggest yet.')); return; }
+    var card = h('div', 'pick'), bg = h('div', 'pick-art'), w = h('div', 'pick-words'), k = Library.info(x);
+    UI.backdrop(bg, [k && k.b ? Library.picture(k, 'b') : '', x.backdrop_path, x.series_id != null ? x.cover : x.stream_icon], function (u) { if (!k || !k.b || u.indexOf(k.b) < 0) bg.classList.add('tall'); });
+    card.appendChild(bg);
+    w.appendChild(h('div', 'pick-why', Taste.reason(x)));
+    w.appendChild(h('div', 'pick-title', UI.clean(x.name).replace(/\s*\([^)]*\)\s*$/, '')));
+    w.appendChild(h('div', 'pick-facts', titleLine(x)));
+    if (k && k.s) w.appendChild(h('div', 'pick-story', k.s));
+    var acts = h('div', 'acts');
+    acts.appendChild(UI.btn('▶   Play', 'primary', function () { if (x.series_id != null) go(function () { seriesPage(x); }); else playFilm(x); }));
+    acts.appendChild(UI.btn('Something else', '', function () { pickAt++; redraw(); }));
+    var info = Nav.make(round1('info'), function () { go(function () { titlePage(x); }); }); info.setAttribute('data-webos-voice-label', 'Details');
+    var no = Nav.make(round1('close'), function () { Store.like(kindKey(x), -1); toast('Not for me: ' + UI.clean(x.name) + '. Undo it under My List'); redraw(); });
+    acts.appendChild(info); acts.appendChild(no);
+    w.appendChild(acts);
+    card.appendChild(w);
+    box.appendChild(card);
+    var row = list.filter(function (y) { return y !== x; }), n = Taste.known();
+    UI.row(box, 'Picked for You', row.slice(0, 30), function (y) { return tileFor(y); }, n ? 'From the ' + n + (n === 1 ? ' title' : ' titles') + ' you\'ve watched, searched for or liked' : 'Highly rated. It learns from what you watch');
+    because(box, 2);
+    scoreLater([x].concat(row.slice(0, 40)));
+    Nav.screen(app, acts.querySelector('.f'));
+  }
+
+  /** Numbered, like IMDb's: the hundred best the provider has. */
+  function topPage(box) {
+    var v = Store.get('top', { kind: 'film', by: 'imdb', genre: '', seen: true });
+    var BY = [['imdb', 'IMDb rating'], ['rt', 'Rotten Tomatoes'], ['pop', 'Popular now']], G = [['', 'All genres']].concat(Encore.LISTS.filter(function (l) { return l[4] === 'genre'; }).map(function (l) { return [l[0].slice(2), l[1]]; }));
+    function set(k, val) { return function () { v[k] = val; Store.set('top', v); redraw(); }; }
+    var bar = h('div', 'tools');
+    [['film', 'Films'], ['series', 'Series']].forEach(function (k) { bar.appendChild(Nav.make(h('div', 'chip' + (v.kind === k[0] ? ' current' : ''), k[1]), set('kind', k[0]))); });
+    bar.appendChild(drop(BY.filter(function (b) { return b[0] === v.by; })[0][1], '', function () { Menu.open('Rank by', BY.map(function (b) { return { label: b[1], on: b[0] === v.by, act: set('by', b[0]) }; })); }));
+    bar.appendChild(drop((G.filter(function (g) { return g[0] === v.genre; })[0] || G[0])[1], v.genre ? 'active' : '', function () { Menu.open('Genre', G.map(function (g) { return { label: g[1], on: g[0] === v.genre, act: set('genre', g[0]) }; })); }));
+    bar.appendChild(Nav.make(h('div', 'chip' + (v.seen ? '' : ' current'), 'Hide watched'), set('seen', !v.seen)));
+    var line = h('div', 'grid-title', 'Looking through the list…');
+    bar.appendChild(line);
+    box.appendChild(bar);
+    var grid = h('div', 'grid posters');
+    box.appendChild(grid);
+    var drawn = 0;
+    function show(l, done) {
+      if (!grid.isConnected) return;
+      l = l.slice(0, 100);
+      if (done || l.length < drawn) { if (done && l.length === drawn) { said(l); return; } grid.innerHTML = ''; drawn = 0; }
+      l.slice(drawn).forEach(function (p, i) {
+        if (!v.seen && Store.watched(p.key)) return;
+        var t = pickTile(p); t.firstChild.appendChild(h('div', 'rank', String(drawn + i + 1))); grid.appendChild(t);
+      });
+      drawn = l.length;
+      if (done) said(l);
+      settle();
+    }
+    function said(l) { line.textContent = l.length ? (l.length >= 100 ? 'The best 100' : 'The best ' + l.length) + ' your provider has' : 'Your provider has none of these, or the list didn\'t load.'; }
+    Encore.top(v.kind, v.by, v.genre, Profile.country(), v.by === 'rt' ? null : show).then(function (l) { show(l, true); });
+  }
+
+  /** Moods as plain cards; one opens onto a page of posters. */
+  function moodPage(box) {
+    var m = Encore.LISTS.filter(function (l) { return l[4] === 'mood' || l[4] === 'kid'; }), g = h('div', 'moods');
+    m.forEach(function (l, i) {
+      var c = h('div', 'mood m' + (i % 6));
+      c.appendChild(h('div', 'mood-name', l[1])); c.appendChild(h('div', 'mood-what', l[2]));
+      c.dataset.id = 'mood:' + l[0];
+      g.appendChild(Nav.make(c, function () { go(function () { moodList(l); }); }));
+    });
+    var s = h('div', 'mood bright'); s.appendChild(h('div', 'mood-name', 'Surprise me')); s.appendChild(h('div', 'mood-what', 'One good thing you haven\'t seen'));
+    g.appendChild(Nav.make(s, surprise));
+    box.appendChild(g);
+  }
+
+  function moodList(l) {
+    var f = frame('encore'), grid = h('div', 'grid posters'), box = h('div', 'compact');
+    f.body.classList.add('encore');
+    f.body.appendChild(h('div', 'encore-title', l[1]));
+    f.body.appendChild(h('div', 'encore-sub', l[2]));
+    box.appendChild(grid); f.body.appendChild(box);
+    grid.appendChild(h('div', 'loading-words small', 'Looking…'));
+    Nav.screen(app, f.tab);
+    var seen = seenKeys(), have = {};
+    // Titles join as the list is read, so the page fills at once and nothing under the selector moves.
+    function add(items) {
+      if (!grid.isConnected) return;
+      Encore.onProvider(items, seen).forEach(function (p) {
+        var id = Xtream.identity(p.x.name) + p.kind;
+        if (have[id]) return;
+        have[id] = true;
+        var w = grid.querySelector('.loading-words'); if (w) w.remove();
+        grid.appendChild(pickTile(p));
+      });
+      if (Nav.current() === f.tab && grid.querySelector('.f')) Nav.focus(grid.querySelector('.f'), true);
+      settle();
+    }
+    Encore.deep(l[0], Profile.country(), add).then(function (items) {
+      add(items);
+      var w = grid.querySelector('.loading-words'); if (w) { w.className = 'empty'; w.textContent = 'Your provider has none of these yet.'; }
+    });
+  }
+
+  /** New on the provider, the ones likely to suit this viewer first. */
+  function newPage(box) {
+    var since = Date.now() / 1000 - 30 * 86400, seen = seenKeys(), order = {};
+    Taste.picks(120).forEach(function (x, i) { order[kindKey(x)] = 120 - i; });
+    ['films', 'series'].forEach(function (k) {
+      var l = Library.sorted(Library.shown(k), 0).filter(function (x) { return !seen[kindKey(x)]; }), fresh = l.filter(function (x) { return Library.of(x).added > since; });
+      l = (fresh.length >= 8 ? fresh : l).slice(0, 60);
+      l = l.map(function (x, i) { return [(order[kindKey(x)] || 0) + Library.score(x) * 4 - i * 0.6, x]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (p) { return p[1]; });
+      UI.row(box, k === 'films' ? 'New Films' : 'New Series', l.slice(0, 40), function (x) { return tileFor(x); }, 'Added lately, best for you first');
+      scoreLater(l.slice(0, 40));
+    });
   }
 
   /** Rows for public lists, drawn as each list arrives (two at a time), skipped when the provider has none of it. */
@@ -557,7 +687,7 @@
   function finished(item, min) {
     var film = item.kind === 'film', x = film ? byId(data.films, 'stream_id', item.id) : item.open && item.open.series ? byId(data.series, 'series_id', item.open.series) : null;
     var hist = Store.get('history', []);
-    if (!hist.some(function (e) { return e.key === item.key && Date.now() - e.at < 86400000; })) Store.set('history', hist.concat([{ at: Date.now(), key: item.key, min: Math.round(min), film: film, g: x ? Library.genres(x).slice(0, 3) : [] }]).slice(-1500));
+    if (!hist.some(function (e) { return e.key === item.key && Date.now() - e.at < 86400000; })) Store.set('history', hist.concat([{ at: Date.now(), key: item.key, min: Math.round(min), film: film, s: film ? undefined : (item.open || {}).series, g: x ? Library.genres(x).slice(0, 3) : [] }]).slice(-1500));
     if (!x) return;
     var key = kindKey(x), asked = Store.get('asked', []);
     if (Store.liked(key) || asked.indexOf(key) >= 0 || Menu.isOpen() || Player.open()) return;
@@ -572,6 +702,8 @@
     var once = {};
     var liked = Object.keys(Store.get('likes', {})).filter(function (k) { return Store.liked(k) > 0; }).map(byKey).filter(Boolean);
     UI.row(box, 'Liked', liked, favTile);
+    var no = Object.keys(Store.get('likes', {})).filter(function (k) { return Store.liked(k) < 0; }).reverse().map(byKey).filter(Boolean);
+    setTimeout(function () { if (box.isConnected) UI.row(box, 'Not for me', no.slice(0, 40), favTile, 'Hold OK on one to allow it again'); }, 0);
     var hand = Store.get('watched', []).slice().reverse().map(byKey).filter(Boolean);
     var done = Store.places().filter(function (p) { return p.done; }).map(function (p) {
       var x = p.kind === 'film' ? byId(data.films, 'stream_id', p.id) : (p.open && p.open.series ? byId(data.series, 'series_id', p.open.series) : null);
@@ -907,6 +1039,7 @@
   }
 
   function filmPage(x) {
+    if (tab === 'search' && stack.length === 1) Taste.sought(kindKey(x));
     var w = page(x.stream_icon, x.name);
     var key = 'film:' + x.stream_id, placed = Store.place(key), going = placed && !placed.done && placed.pos > 60;
     var parts = { meta: h('div', 'page-meta', titleLine(x)), plot: h('div', 'plot', ''), cast: h('div', 'cast', ''), extra: '' };
@@ -961,6 +1094,7 @@
   }
 
   function seriesPage(x, season) {
+    if (tab === 'search' && stack.length === 1) Taste.sought(kindKey(x));
     var w = page(x.cover, x.name, x.backdrop_path);
     var parts = { meta: h('div', 'page-meta', titleLine(x)), plot: h('div', 'plot', x.plot || ''), cast: h('div', 'cast', ''), extra: '' };
     w.appendChild(parts.meta); w.appendChild(parts.plot); w.appendChild(parts.cast);

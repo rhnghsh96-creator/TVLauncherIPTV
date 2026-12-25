@@ -3,6 +3,14 @@
 Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
 (once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
 
+## Stage for LG 1.6 · 25 December 2026
+
+- **Encore is simpler**: one suggestion with the reason for it, one row picked for you, and small posters.
+- **It learns from what you do**, not only from Like: what you finish, leave early, save, and search for and then watch.
+- **Top 100** films and series, numbered, by IMDb, Rotten Tomatoes or popularity, and by genre: only what your provider has.
+- **Moods** as cards, each going deep enough to fill a page.
+- Moving around: a row remembers where you were, Up returns to the tab you are on, Back goes to the top of a page first.
+
 ## Stage for LG 1.5 · 25 December 2026
 
 - **Stage on LG TVs**, new: films, series, live TV, TV guide with reminders and catch-up, sports, Encore, profiles, and a

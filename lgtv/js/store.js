@@ -81,6 +81,8 @@ var Store = (function () {
     like: function (key, v) { var l = get('likes', {}); if (v) l[key] = v; else delete l[key]; set('likes', l); },
     /** Watched to the end, or marked so by hand (a series: "series:12"). */
     watched: function (key) { var p = this.place(key); return !!(p && p.done) || get('watched', []).indexOf(key) >= 0; },
+    /** As watched(), for going through a whole library: the list is read once a second at most. */
+    watchedFast: (function () { var at = 0, set = {}; return function (key) { if (Date.now() - at > 1000) { at = Date.now(); set = {}; get('watched', []).forEach(function (k) { set[k] = 1; }); get('places', []).forEach(function (p) { if (p.done) set[p.key] = 1; }); } return !!set[key]; }; })(),
     setWatched: function (key, on) {
       set('watched', get('watched', []).filter(function (k) { return k !== key; }).concat(on ? [key] : []).slice(-2000));
       if (!on) { var p = this.place(key); if (p && p.done) this.dropPlace(key); }

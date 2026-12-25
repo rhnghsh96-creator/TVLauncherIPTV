@@ -10,7 +10,7 @@ var Boot = (function () {
   var FILES = [
     'js/body.js', 'js/fit.js', 'js/xtream.js', 'js/nav.js', 'js/store.js', 'js/cache.js',
     'js/ui.js', 'js/update.js', 'js/profile.js', 'js/weather.js', 'js/encore.js', 'js/library.js',
-    'js/qr.js', 'js/phone.js', 'js/menu.js', 'js/skips.js', 'js/subs.js', 'js/lg.js',
+    'js/qr.js', 'js/phone.js', 'js/menu.js', 'js/skips.js', 'js/subs.js', 'js/lg.js', 'js/taste.js',
     'js/player.js', 'js/app.js', 'js/guide.js', 'js/sports.js'];
   var STYLES = ['css/app.css', 'css/guide.css', 'css/sports.css'];
   var SHELL = 1;

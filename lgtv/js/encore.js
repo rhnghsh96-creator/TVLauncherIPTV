@@ -85,6 +85,54 @@ var Encore = (function () {
     });
   }
 
+  /** As list(), but going on down the public list until the provider has 60 of it (or 500 have been read). */
+  function deep(key, country, each) {
+    var def = LISTS.filter(function (l) { return l[0] === key; })[0], ck = 'deep1:' + country + ':' + key, items = [];
+    return Cache.get(ck).then(function (c) {
+      if (c && Date.now() - c.at < 12 * 3600000) return c.value;
+      return (function more(at) {
+        return post('query { l: popularTitles(country: ' + country + ', first: 100, offset: ' + at + ', ' + def[3] + ')' + NODE.replace('%C', country) + ' }').then(function (r) {
+          var got = parse(r && r.data && r.data.l && r.data.l.edges);
+          items = items.concat(got);
+          if (each) each(items);
+          if (got.length < 100 || at >= 400 || onProvider(items).length >= 60) { if (items.length) Cache.set(ck, items); return items; }
+          return more(at + 100);
+        });
+      })(0).catch(function () { return items.length ? items : c ? c.value : []; });
+    });
+  }
+
+  /**
+   * The hundred best of a kind that the provider has, in order. by: 'imdb', 'rt' or 'pop'; genre: a key like "act", or ''.
+   * Goes down the public list a hundred at a time until it has them (or has read 700); kept a day.
+   */
+  function top(kind, by, genre, country, each) {
+    var ck = 'top2:' + [country, kind, by, genre].join(':'), rows = [], used = {};
+    var votes = kind === 'film' ? (genre ? 25000 : 100000) : (genre ? 8000 : 30000);
+    var f = 'objectTypes: [' + (kind === 'film' ? 'MOVIE' : 'SHOW') + ']' + (genre ? ', genres: ["' + genre + '"]' : '') + (by === 'pop' ? '' : ', imdbVotes: {min: ' + votes + '}') + (by === 'rt' ? ', tomatoMeter: {min: 88}' : '');
+    function pick(items) {
+      var l = items.slice();
+      if (by === 'rt') l.sort(function (a, b) { return b.rt - a.rt || b.imdb - a.imdb; });
+      used = {}; rows = [];
+      onProvider(l).forEach(function (p) { var id = Xtream.identity(p.x.name) + p.kind; if (!used[id]) { used[id] = 1; rows.push(p); } });
+      return rows.slice(0, 100);
+    }
+    return Cache.get(ck).then(function (c) {
+      if (c && Date.now() - c.at < 24 * 3600000) return pick(c.value);
+      var items = [];
+      return (function more(at) {
+        return post('query { l: popularTitles(country: ' + country + ', first: 100, offset: ' + at + ', sortBy: ' + (by === 'pop' ? 'POPULAR' : 'IMDB_SCORE') + ', filter: {' + f + '})' + NODE.replace('%C', country) + ' }').then(function (r) {
+          var got = parse(r && r.data && r.data.l && r.data.l.edges);
+          items = items.concat(got);
+          var l = pick(items);
+          if (each) each(l);
+          if (got.length < 100 || at >= 600 || (l.length >= 100 && by !== 'rt')) { if (items.length) Cache.set(ck, items); return l; }
+          return more(at + 100);
+        });
+      })(0).catch(function () { return items.length ? pick(items) : c ? pick(c.value) : []; });
+    });
+  }
+
   // ---- matching public titles to the provider's catalogue ----
   var index = null;
 
@@ -133,5 +181,5 @@ var Encore = (function () {
     return [t.year || '', t.imdb ? 'IMDb ' + t.imdb.toFixed(1) : '', t.rt ? 'RT ' + t.rt + '%' : ''].filter(Boolean).join('  ·  ');
   }
 
-  return { LISTS: LISTS, post: post, list: list, build: build, match: match, onProvider: onProvider, facts: facts };
+  return { LISTS: LISTS, post: post, top: top, deep: deep, list: list, build: build, match: match, onProvider: onProvider, facts: facts };
 })();

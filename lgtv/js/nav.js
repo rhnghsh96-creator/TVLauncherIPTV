@@ -25,6 +25,7 @@ var Nav = (function () {
     if (!el) return;
     if (current && current !== el) current.classList.remove('on');
     current = el;
+    var strip = el.closest('.strip'); if (strip) strip._last = el;
     el.classList.add('on');
     if (!quiet) keepInView(el);
     if (el.tagName === 'INPUT') el.focus(); else if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
@@ -72,6 +73,14 @@ var Nav = (function () {
       var score = Math.max(0, main) + cross * (overlap > 0 ? 0.3 : 2.5) + (overlap > 0 ? 0 : 400);
       if (score < bestScore) { bestScore = score; best = el; }
     });
+    // Up and Down go to where the viewer expects, not only to what is nearest: the tab they are on, the chip that is
+    // chosen, and in a row the tile they left it on.
+    if (best && (dir === 'up' || dir === 'down')) {
+      var bar = best.closest('.tabs, .chips, .segments'), strip = best.closest('.strip'), to = null;
+      if (bar && !bar.contains(current)) to = bar.querySelector('.current');
+      else if (strip && !strip.contains(current) && strip._last && strip._last.isConnected) to = strip._last;
+      if (to && visible(to)) best = to;
+    }
     return best;
   }
 
