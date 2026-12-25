@@ -7,7 +7,7 @@
  */
 var Encore = (function () {
   var API = 'https://apis.justwatch.com/graphql', IMG = 'https://images.justwatch.com';
-  var NODE = ' { edges { node { id objectType content(country: %C, language: "en") { title originalReleaseYear runtime shortDescription posterUrl backdrops(profile: S1440, format: WEBP) { backdropUrl } scoring { tomatoMeter imdbScore } genres { shortName } } } } }';
+  var NODE = ' { edges { node { id objectType content(country: %C, language: "en") { title originalReleaseYear runtime shortDescription posterUrl backdrops(profile: S1440, format: WEBP) { backdropUrl } scoring { tomatoMeter imdbScore imdbVotes } genres { shortName } } } } }';
 
   // key, title, what it is, the list's filter, group
   var LISTS = [
@@ -61,7 +61,7 @@ var Encore = (function () {
       if (!c || !c.title) return;
       var sc = c.scoring || {};
       out.push({ id: n.id, kind: n.objectType === 'SHOW' ? 'series' : 'film', title: c.title, year: c.originalReleaseYear || 0, runtime: c.runtime || 0,
-        desc: c.shortDescription || '', imdb: sc.imdbScore || 0, rt: sc.tomatoMeter || 0,
+        desc: c.shortDescription || '', imdb: sc.imdbScore || 0, votes: sc.imdbVotes || 0, rt: sc.tomatoMeter || 0,
         poster: c.posterUrl ? IMG + c.posterUrl.replace('{profile}', 's332').replace('{format}', 'webp') : '',
         backdrop: c.backdrops && c.backdrops[0] ? IMG + c.backdrops[0].backdropUrl : '',
         genres: (c.genres || []).map(function (g) { return g.shortName; }) });

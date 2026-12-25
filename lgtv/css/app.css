@@ -397,3 +397,5 @@ body { position: relative; width: 1920px; height: 1080px; overflow: hidden; back
 .sound-note { font-size: 22px; color: rgba(255,255,255,.6); margin-top: 14px; }
 .rank.year { font-size: 24px; }
 .results { overflow: hidden; }
+/* Buttons over a bright picture stay readable. */
+.pick .btn:not(.primary):not(.on), .pick .rnd:not(.on), .hero .rnd:not(.on) { background: rgba(30,32,40,.82); box-shadow: 0 0 0 1px rgba(255,255,255,.16); }

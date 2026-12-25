@@ -28,6 +28,7 @@ var Taste = (function () {
       if (/^series:/.test(k)) { eps[k] = (eps[k] || 0) + 1; if (eps[k] > 4) return; }
       if (p.done) add(k, 2.2, 'watched', p.at);
       else if (part > 0.3 || p.pos > 1200) add(k, 1.3, 'watched', p.at);
+      else if (p.pos > 240 && Date.now() - p.at < 2 * DAY) add(k, 0.5, 'started', p.at);
       else if (p.pos > 120 && part < 0.12 && !/^series:/.test(k) && Date.now() - p.at > 2 * DAY) add(k, -0.8, 'left', p.at);
       if (sought[k] && (p.pos > 300 || p.done)) add(k, 1.8, 'searched for', p.at);
     });
@@ -61,20 +62,25 @@ var Taste = (function () {
     Store.get('people', []).forEach(function (n) { put(m.p, n, 3); });
     [m.g, m.l, m.d, m.c].forEach(function (o) { var top = 0.001; Object.keys(o).forEach(function (k) { top = Math.max(top, Math.abs(o[k])); }); Object.keys(o).forEach(function (k) { o[k] /= Math.max(top, 2); }); });
     m.from.sort(function (a, b) { return b.w - a.w; });
+    m.anyone = Object.keys(m.p).length > 0;
     return m;
   }
 
   function stamp() { return [Profile.id(), new Date().toDateString(), Library.shown('films').length, Library.shown('series').length, Library.knownCount(), JSON.stringify([Store.get('likes', {}), Store.favs(), Store.get('watched', []).length, Store.get('sought', {}), Store.get('people', [])]), Store.places().map(function (p) { return p.key + (p.done ? 'd' : Math.round(p.pos / 300)); }).join()].join('|'); }
 
   function rate(x, m, day) {
-    var f = Library.of(x), g = Library.genres(x), s = 0, i;
-    if (g.length) { for (i = 0; i < g.length; i++) s += m.g[g[i]] || 0; s = 2.4 * s / Math.sqrt(g.length); }
-    var p = 0; people(x).forEach(function (n) { p += m.p[n] || 0; });
-    s += Math.max(-1.2, Math.min(1.8, p * 0.5));
+    var f = Library.of(x), k = Library.info(x), g = Library.genres(x), s = 0, i, p = 0;
+    if (m.n && g.length) { for (i = 0; i < g.length; i++) s += m.g[g[i]] || 0; s = 2.4 * s / Math.sqrt(g.length); }
+    if (k && m.anyone) {
+      if (k.d) for (i = 0; i < k.d.length; i++) p += m.p[k.d[i]] || 0;
+      if (k.c) for (i = 0; i < k.c.length && i < 4; i++) p += m.p[k.c[i]] || 0;
+      s += Math.max(-1.2, Math.min(1.8, p * 0.5));
+    }
     s += 0.6 * (m.l[f.lang] || 0) + 0.3 * (m.d[Math.floor(f.year / 10)] || 0) + 0.7 * (m.c[f.kind + x.category_id] || 0);
-    var q = Library.imdb(x), r = q || Library.score(x);
-    s += r ? (Math.min(9, r) - 6.6) * (q ? 0.6 : 0.3) : -0.7;             // a provider's own stars count for half: many are padded
-    return s + (hash(f.id + day) % 100) / 400;                            // a little different each day
+    var r = Library.worth(x), known = k && k.i;
+    s += r ? (Math.min(9, r) - 6.4) * (known ? 0.9 : 0.25) : -0.7;        // a provider's own stars count little: many are padded
+    if (known && !m.n) s += Math.min(1, Math.log10((k.v || 300) / 3000) * 0.5);   // nothing learnt yet: what many people have seen
+    return s;
   }
 
   /** Every unseen title, best first, spread out so that no one genre takes the whole row. */
@@ -87,6 +93,7 @@ var Taste = (function () {
       var k = keyFor(x), f = Library.of(x);
       return !own[f.kind + f.id] && !(likes[k] < 0) && !Store.watchedFast(k) && f.q >= 0;
     }).map(function (x) { return [rate(x, m, day), x]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 400);
+    all.forEach(function (p) { p[0] += (hash(Library.of(p[1]).id + day) % 100) / 400; });      // a little different each day
     var out = [], count = {};
     while (all.length && out.length < 120) {
       var best = 0, top = -99;

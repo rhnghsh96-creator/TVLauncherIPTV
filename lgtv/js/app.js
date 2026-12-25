@@ -316,8 +316,9 @@
 
   // ---- tiles -------------------------------------------------------------------------------------------
 
-  function filmTile(x, meta, spare) { return UI.poster(x, 'film', meta || Library.facts(x), function () { go(function () { filmPage(x); }); }, spare); }
-  function seriesTile(x, meta, spare) { return UI.poster(x, 'series', meta || Library.facts(x), function () { go(function () { seriesPage(x); }); }, spare); }
+  function sparePic(x) { var k = Library.info(x); return k && k.p ? Library.picture(k, 'p') : ''; }
+  function filmTile(x, meta, spare) { spare = spare || sparePic(x); return UI.poster(x, 'film', meta || Library.facts(x), function () { go(function () { filmPage(x); }); }, spare); }
+  function seriesTile(x, meta, spare) { spare = spare || sparePic(x); return UI.poster(x, 'series', meta || Library.facts(x), function () { go(function () { seriesPage(x); }); }, spare); }
   function channelTile(c, list) { return UI.channel(c, function () { playLive(c, list); }); }
   function pickTile(p) { return p.kind === 'film' ? filmTile(p.x, Encore.facts(p.t), p.t.poster) : seriesTile(p.x, Encore.facts(p.t), p.t.poster); }
   function favTile(v) { return v.kind === 'film' ? filmTile(v.x) : seriesTile(v.x); }
@@ -368,7 +369,7 @@
       t.dataset.id = 'going:' + p.key;
       t._x = { going: p };
       t.appendChild(UI.art(p.poster, 'art', UI.initials(p.name)));
-      t.appendChild(h('div', 'name', p.name));
+      t.appendChild(h('div', 'name', UI.clean(p.name)));
       if (p.up) { t.appendChild(h('div', 'meta', 'Up next  ·  ' + p.sub)); return Nav.make(t, function () { resume(p); }); }
       var left = Math.max(0, Math.round((p.dur - p.pos) / 60));
       t.appendChild(h('div', 'meta', (p.sub ? p.sub + '  ·  ' : '') + (left >= 60 ? Math.floor(left / 60) + 'h ' + (left % 60) + 'm' : left + 'm') + ' left'));
@@ -390,7 +391,7 @@
     UI.row(body, newFilms.length >= 4 ? 'New This Week' : 'New Films', newFilms.length >= 4 ? newFilms : newest.slice(0, 30), function (x) { return filmTile(x); }, 'What your provider added lately');
     var newSeries = Library.sorted(Library.shown('series'), 0).slice(0, 30);
     UI.row(body, 'New Series', newSeries, function (x) { return seriesTile(x); });
-    var top = Library.sorted(Library.shown('films').filter(function (x) { return Library.score(x) >= 7.5 && !seen[  'film:' + x.stream_id]; }), 3).slice(0, 30);
+    var top = Library.sorted(Library.shown('films').filter(function (x) { return Library.worth(x) >= 7.3 && !seen[  'film:' + x.stream_id]; }), 3).slice(0, 30);
     UI.row(body, 'Highly Rated Films', top, function (x) { return filmTile(x); }, 'By IMDb where known, else your provider');
     because(body, 2);
     Store.get('people', []).slice(0, 3).forEach(function (n) { UI.row(body, 'With ' + n, withPerson(n).slice(0, 30), function (x) { return x.series_id != null ? seriesTile(x) : filmTile(x); }); });
@@ -637,7 +638,7 @@
     ['films', 'series'].forEach(function (k) {
       var l = Library.sorted(Library.shown(k), 0).filter(function (x) { return !seen[kindKey(x)]; }), fresh = l.filter(function (x) { return Library.of(x).added > since; });
       l = (fresh.length >= 8 ? fresh : l).slice(0, 60);
-      l = l.map(function (x, i) { return [(order[kindKey(x)] || 0) + Library.score(x) * 4 - i * 0.6, x]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (p) { return p[1]; });
+      l = l.map(function (x, i) { return [(order[kindKey(x)] || 0) + Library.worth(x) * 4 - i * 0.6, x]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (p) { return p[1]; });
       UI.row(box, k === 'films' ? 'New Films' : 'New Series', l.slice(0, 40), function (x) { return tileFor(x); }, 'Added lately, best for you first');
       scoreLater(l.slice(0, 40));
     });
@@ -741,7 +742,7 @@
     f.body.appendChild(wrap);
     f.body.classList.add('fixed');
     var cats = [{ category_id: '__fav', category_name: 'Favourites' }, { category_id: '', category_name: 'All channels' }].concat(Library.categories('live'));
-    var chosen = catId != null ? catId : (Store.favs().some(function (k) { return k.indexOf('live:') === 0; }) ? '__fav' : (Library.categories('live')[0] ? Library.categories('live')[0].category_id : ''));
+    var chosen = catId != null ? catId : Library.firstLive();
     var mine = null;
     cats.forEach(function (c) {
       var b = Nav.make(h('div', 'cat' + (String(c.category_id) === String(chosen) ? ' current' : ''), c.category_name), function () {
@@ -854,7 +855,7 @@
     // Genres and scores come from looking titles up: the ones on screen first; all of them when a filter or sort needs it.
     scoreLater(list.slice(0, 60));
     if (needsLooking()) {
-      Library.lookUp(Library.shown(kind, chosen));
+      Library.lookUp(Library.shown(kind, chosen, true));
       var had = Library.waiting(), keys = keysPressed, t = setInterval(function () {
         if (!grid.isConnected) { clearInterval(t); return; }
         var left = Library.waiting();
@@ -895,17 +896,17 @@
       { label: 'Year', value: Library.YEARS[v.y], on: !!v.y, act: pick('Year', Library.YEARS, 'y', 2) },
       { label: 'Language', value: Library.quick() ? Library.cap(Library.quick()) + ' only' : 'As in Settings', on: !!Library.quick(), act: function () { languageMenu(function () { again('filter'); filterMenu(kind, cat, again, 3); }, back(3)); } }];
     rows.push({ label: 'Genre', value: v.g || 'Any genre', on: !!v.g, act: function () {
-      Library.lookUp(Library.shown(kind, cat));                                   // so the list of genres, and the filter, fill in
+      Library.lookUp(Library.shown(kind, cat, true));                                   // so the list of genres, and the filter, fill in
       if (genres.length) pick('Genre', ['Any genre'].concat(genres), 'g', 4)(); else { toast('Looking the genres up. Try again in a moment.'); }
     } });
-    if (Library.filtersOn(kind)) rows.push({ label: 'Remove all filters', red: true, act: function () { v.q = v.r = v.y = 0; v.g = ''; Library.setView(kind, v); if (Library.quick()) { Store.set('quickLang', ''); prepare(); } again('filter'); } });
+    if (Library.filtersOn(kind)) rows.push({ label: 'Remove all filters', red: true, act: function () { v.q = v.r = v.y = 0; v.g = ''; Library.setView(kind, v); if (Library.quick()) { Store.set('quickLang', ''); } again('filter'); } });
     Menu.open('Filter', rows, at);
   }
 
   function languageMenu(then, from) {
     var usual = Library.langs();
-    Menu.open('Language', [{ label: 'As in Settings', value: usual.length ? usual.map(Library.cap).join(', ') : 'All languages', on: !Library.quick(), act: function () { Store.set('quickLang', ''); prepare(); then(); } }]
-      .concat(Library.languagesFound().map(function (l) { return { label: Library.cap(l[0]) + ' only', value: l[1] + ' titles', on: Library.quick() === l[0], act: function () { Store.set('quickLang', l[0]); prepare(); then(); } }; })), null, from);
+    Menu.open('Language', [{ label: 'As in Settings', value: usual.length ? usual.map(Library.cap).join(', ') : 'All languages', on: !Library.quick(), act: function () { Store.set('quickLang', ''); then(); } }]
+      .concat(Library.languagesFound().map(function (l) { return { label: Library.cap(l[0]) + ' only', value: l[1] + ' titles', on: Library.quick() === l[0], act: function () { Store.set('quickLang', l[0]); then(); } }; })), null, from);
   }
 
   // ---- title pages ---------------------------------------------------------------------------------

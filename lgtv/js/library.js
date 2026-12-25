@@ -71,7 +71,9 @@ var Library = (function () {
   // ---- what the viewer has chosen ----
   function langs() { return Store.get('langs', []); }
   function quick() { return Store.get('quickLang', ''); }
-  function wanted() { return quick() ? [quick()] : langs(); }
+  // One language picked in a list's Filter narrows the Films and Series lists only; Home, Encore and Search keep to Settings.
+  var inList = false;
+  function wanted() { return inList && quick() ? [quick()] : langs(); }
   function hiddenCats(kind) { return Store.get('hidden.' + kind, []); }
   function isAdult(catId, kind) { return ADULT.test((cats[kind] || {})[catId] || ''); }
   /** A category kept out of the lists: hidden in Settings, or for adults unless they are switched on (never for a child). */
@@ -80,9 +82,34 @@ var Library = (function () {
   }
   function categories(kind) {
     var l = kind === 'films' ? data.filmCats : kind === 'series' ? data.seriesCats : data.liveCats;
-    return (l || []).filter(function (c) { return !shut(c.category_id, kind); });
+    l = (l || []).filter(open_(kind));
+    if (kind !== 'live') return l;
+    // The viewer's own country's categories first: a provider can list 160 of them, from everywhere.
+    var mine = HOME[Profile.country()];
+    return !mine ? l : l.filter(function (c) { return mine.test(c.category_name); }).concat(l.filter(function (c) { return !mine.test(c.category_name); }));
   }
-  function channels() { return data.live.filter(function (c) { return !shut(c.category_id, 'live') && !/^[^\w]*#{3,}/.test(c.name.replace(/^[A-Z]{2,4}\s*[:|]\s*/, '')); }); }
+  var HOME = { GB: /\bUK\b|united kingdom|british/i, US: /\bUSA?\b|united states|american/i, IN: /\b(IN|india|indian)\b/i, CA: /\bCA\b|canad/i, AU: /\bAU\b|austral/i, IE: /\bIE\b|irish|ireland/i, DE: /\bDE\b|german/i, FR: /\bFR\b|french|france/i, ES: /\bES\b|spain|spanish/i, IT: /\bIT\b|ital/i, NL: /\bNL\b|dutch|netherlands/i, AE: /\b(AE|UAE)\b|emirates|arab/i };
+
+  /** Tells the open categories of a library from the shut ones, reading the viewer's choices once and not per title. */
+  function open_(kind) { var known_ = {}; return function (x) { var id = x.category_id; if (known_[id] === undefined) known_[id] = !shut(id, kind); return known_[id]; }; }
+
+  var chans = null, chansFor = '';
+  function channels() {
+    var key = Profile.id() + '|' + Profile.kid() + '|' + Store.get('adult', false) + '|' + hiddenCats('live').join();
+    if (chans && chansFor === key && chans._of === data.live) return chans;
+    var ok = open_('live');
+    chans = data.live.filter(function (c) { return ok(c) && !/^[^\w]*#{3,}/.test(c.name.replace(/^[A-Z]{2,4}\s*[:|]\s*/, '')); });
+    chans._of = data.live; chansFor = key;
+    return chans;
+  }
+
+  /** The Live TV category to open on: favourites, else that of the channel watched last, else the first. */
+  function firstLive() {
+    if (Store.favs().some(function (k) { return k.indexOf('live:') === 0; })) return '__fav';
+    var last = String(Store.recentLive()[0] || ''), c = last && data.live.filter(function (x) { return String(x.stream_id) === last; })[0], l = categories('live');
+    if (c && !shut(c.category_id, 'live')) return String(c.category_id);
+    return l[0] ? String(l[0].category_id) : '';
+  }
 
   /** How good a copy is for this viewer, smaller is better: their languages in order, then quality, cinema copies last. */
   // ---- sound: LG's list of what it plays has no TrueHD, and DTS only on some sets; such a copy can be refused, or silent ----
@@ -122,7 +149,7 @@ var Library = (function () {
     var w = wanted();
     if (!w.length) return true;
     var l = of(x).lang;
-    return w.indexOf(l) >= 0 || (!l && !quick() && Store.get('langUnknown', true));
+    return w.indexOf(l) >= 0 || (!l && !(inList && quick()) && Store.get('langUnknown', true));
   }
 
   /** Each title once: its best copy for this viewer, with the others in of(x).copies. Films a year or more apart stay apart. */
@@ -145,21 +172,25 @@ var Library = (function () {
   }
 
   /** The titles of a library (or one category) the viewer may see, each once, in the provider's order. */
-  function shown(kind, cat) {
-    var key = kind + '|' + (cat || '');
+  function shown(kind, cat, list) {
+    var narrow = !!(list && quick()), key = kind + '|' + (cat || '') + (narrow ? '|' + quick() : '');
     if (shownCache[key]) return shownCache[key];
-    return (shownCache[key] = fold(data[kind].filter(function (x) { return (!cat || String(x.category_id) === String(cat)) && !shut(x.category_id, kind) && langOk(x); })));
+    var ok = open_(kind), id = String(cat);
+    inList = narrow;
+    try { return (shownCache[key] = fold(data[kind].filter(function (x) { return (!cat || String(x.category_id) === id) && ok(x) && langOk(x); }))); } finally { inList = false; }
   }
 
   // ---- scores, genres, people ----
-  var easy = false, known = {}, loaded = false, waiting = [], asked = {}, running = false, dirty = 0;
+  var knownN = 0, easy = false, known = {}, loaded = false, waiting = [], asked = {}, running = false, dirty = 0;
 
-  function loadKnown() { return Cache.get('scores1').then(function (c) { if (c && c.value) known = c.value; loaded = true; }); }
+  function loadKnown() { return Cache.get('scores1').then(function (c) { if (c && c.value) known = c.value; knownN = Object.keys(known).length; loaded = true; }); }
   function scoreKey(x) { var f = of(x); return f.kind[0] + f.id + (f.year || ''); }
   /** What was looked up: {i: IMDb, r: Tomatometer, g: genre keys, y, c: cast, d: director, t: trailer, b: backdrop, p: poster, m: minutes, s: story}. */
   function info(x) { var k = known[scoreKey(x)]; return k && !k.none ? k : null; }
   function imdb(x) { var k = info(x); return k && k.i ? k.i : 0; }
   function score(x) { return imdb(x) || Number(UI.rating(x)) || 0; }
+  /** A score to rank by: a 9.2 from two hundred voters is no 9.2. Pulled towards an ordinary 6.3 when few have voted. */
+  function worth(x) { var k = info(x); return k && k.i ? ((k.v == null ? 1500 : k.v) * k.i + 3000 * 6.3) / ((k.v == null ? 1500 : k.v) + 3000) : Number(UI.rating(x)) || 0; }
   function tomato(x) { var k = info(x); return k && k.r ? k.r : 0; }
   function genres(x) {
     var k = info(x), out = k && k.g ? k.g.map(function (g) { return GENRES[g] || ''; }).filter(Boolean) : [];
@@ -170,7 +201,7 @@ var Library = (function () {
     var y = of(x).year || (info(x) || {}).y, i = imdb(x), r = tomato(x), p = Number(UI.rating(x));
     return [y || '', i ? 'IMDb ' + i.toFixed(1) : p ? '★ ' + p.toFixed(1) : '', r ? 'RT ' + r + '%' : ''].filter(Boolean).join('  ·  ');
   }
-  function fresh(x) { var k = known[scoreKey(x)]; return k && (!k.none || Date.now() - k.none < 14 * 86400000); }
+  function fresh(x) { var k = known[scoreKey(x)]; return k && (k.none || !k.i || k.v != null) && (!k.none || Date.now() - k.none < 14 * 86400000); }
 
   /** Looks titles up, the newest request first; `each` runs after every answer. */
   function lookUp(list, each, soon, slowly) {
@@ -195,7 +226,7 @@ var Library = (function () {
     var batch = waiting.splice(0, 8), cc = Profile.country();
     var q = 'query {' + batch.map(function (j, i) {
       return ' q' + i + ': popularTitles(country: ' + cc + ', first: 4, filter: {searchQuery: ' + gql(searchName(j.x)) + ', objectTypes: [' + (of(j.x).kind === 'films' ? 'MOVIE' : 'SHOW') + ']}) { edges { node { content(country: ' + cc
-        + ', language: "en") { title originalTitle originalReleaseYear runtime shortDescription posterUrl clips { externalId provider } credits { role name } backdrops(profile: S1440, format: WEBP) { backdropUrl } scoring { tomatoMeter imdbScore } genres { shortName } } } } }';
+        + ', language: "en") { title originalTitle originalReleaseYear runtime shortDescription posterUrl clips { externalId provider } credits { role name } backdrops(profile: S1440, format: WEBP) { backdropUrl } scoring { tomatoMeter imdbScore imdbVotes } genres { shortName } } } } }';
     }).join('') + ' }';
     Encore.post(q).then(function (r) {
       batch.forEach(function (j, i) {
@@ -208,7 +239,7 @@ var Library = (function () {
         });
         if (!r || !r.data) return;
         known[scoreKey(j.x)] = hit ? pack(hit) : { none: Date.now() };
-        dirty++;
+        dirty++; knownN++;
         if (hit && j.each) try { j.each(j.x); } catch (e) { }
       });
       if (dirty > 60) save();
@@ -219,7 +250,7 @@ var Library = (function () {
   function pack(c) {
     var sc = c.scoring || {}, cr = c.credits || [], clip = (c.clips || []).filter(function (k) { return /youtube/i.test(k.provider || ''); })[0];
     var who = function (role, n) { return cr.filter(function (p) { return p.role === role; }).slice(0, n).map(function (p) { return p.name; }); };
-    return { i: sc.imdbScore || 0, r: sc.tomatoMeter || 0, g: (c.genres || []).map(function (g) { return g.shortName; }), y: c.originalReleaseYear || 0, m: c.runtime || 0,
+    return { i: sc.imdbScore || 0, v: Math.round(sc.imdbVotes || 0), r: sc.tomatoMeter || 0, g: (c.genres || []).map(function (g) { return g.shortName; }), y: c.originalReleaseYear || 0, m: c.runtime || 0,
       s: c.shortDescription || '', c: who('ACTOR', 6), d: who('DIRECTOR', 2), t: clip ? clip.externalId : '', b: (c.backdrops || [])[0] ? c.backdrops[0].backdropUrl : '', p: c.posterUrl || '' };
   }
 
@@ -250,7 +281,7 @@ var Library = (function () {
   function sorted(list, s) {
     var name = function (x) { return UI.clean(x.name).replace(/^(the|a|an) /i, ''); };
     var by = [function (a, b) { return of(b).added - of(a).added; }, function (a, b) { return of(b).year - of(a).year || of(b).added - of(a).added; },
-      function (a, b) { return (of(a).year || 9999) - (of(b).year || 9999); }, function (a, b) { return score(b) - score(a); },
+      function (a, b) { return (of(a).year || 9999) - (of(b).year || 9999); }, function (a, b) { return worth(b) - worth(a); },
       null, null, function (a, b) { return (a.num || 0) - (b.num || 0); }][s];
     if (by) return list.slice().sort(by);
     var col = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
@@ -258,7 +289,7 @@ var Library = (function () {
     return s === 5 ? out.reverse() : out;
   }
 
-  function list(kind, cat) { var v = view(kind); return sorted(shown(kind, cat).filter(function (x) { return passes(x, v); }), v.sort); }
+  function list(kind, cat) { var v = view(kind); return sorted(shown(kind, cat, true).filter(function (x) { return passes(x, v); }), v.sort); }
 
   function languagesFound() {
     var n = {};
@@ -268,7 +299,7 @@ var Library = (function () {
 
   function genresFound(kind, cat) {
     var n = {};
-    shown(kind, cat).forEach(function (x) { genres(x).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
+    shown(kind, cat, true).forEach(function (x) { genres(x).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
     return Object.keys(n).filter(function (g) { return n[g] > 1; }).sort();
   }
 
@@ -327,7 +358,7 @@ var Library = (function () {
     }).catch(function () { return null; });
   }
 
-  return { rank: rank, loadSounds: loadSounds, learnSound: learnSound, soundWords: soundWords, soundRank: soundRank, knownCount: function () { return Math.floor(Object.keys(known).length / 200); }, collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
+  return { worth: worth, firstLive: firstLive, rank: rank, loadSounds: loadSounds, learnSound: learnSound, soundWords: soundWords, soundRank: soundRank, knownCount: function () { return Math.floor(knownN / 1500); }, collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
     changed: function () { shownCache = {}; facts = new WeakMap(); }, langs: langs, quick: quick, hiddenCats: hiddenCats, languagesFound: languagesFound, genresFound: genresFound,
     view: view, setView: setView, filtersOn: filtersOn, filterWords: filterWords, SORTS: SORTS, SHORT: SHORT, QUALITIES: QUALITIES, RATINGS: RATINGS, YEARS: YEARS, cap: cap,
     loadKnown: loadKnown, lookUp: lookUp, info: info, facts: facts2, score: score, imdb: imdb, tomato: tomato, genres: genres, picture: picture, waiting: function () { return waiting.length; }, like: like, sameChannel: sameChannel };

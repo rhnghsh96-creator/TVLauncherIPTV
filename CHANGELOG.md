@@ -3,6 +3,13 @@
 Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
 (once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
 
+## Stage for LG 1.7.1 · 25 December 2026
+
+- Suggestions count how many people voted: a 9.2 from a few hundred no longer beats everything.
+- A language picked in the Filter of Films or Series stays there; it used to narrow Home, Encore and Search too.
+- Live TV and the Guide open on favourites or the channel watched last, with your own country's categories first.
+- Titles without "(Hindi) (CAM)" and the like; missing posters filled in; faster with a large library.
+
 ## Stage for LG 1.7 · 25 December 2026
 
 - **Match day**: Sports opens on today's games by kick-off time with their channels, or the next day's when there are none.

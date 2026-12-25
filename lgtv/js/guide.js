@@ -237,7 +237,7 @@ var Guide = (function () {
     if (keptFor !== who()) { kept.clear(); keptShows = 0; zone = null; keptFor = who(); }
     var data = Stage.data(), f = Stage.frame('guide'), favs = favourites(data.live), groups = Library.categories('live');      // without the categories the viewer hid
     var cats = [{ category_id: '__fav', category_name: 'Favourites' }, { category_id: '', category_name: 'All channels' }].concat(groups);
-    if (st.cat === null || !cats.some(function (c) { return String(c.category_id) === st.cat; })) st.cat = favs.length ? '__fav' : String((groups[0] || cats[1]).category_id);
+    if (st.cat === null || !cats.some(function (c) { return String(c.category_id) === st.cat; })) st.cat = favs.length ? '__fav' : Library.firstLive() === '__fav' ? '' : Library.firstLive();
     var list = st.cat === '__fav' ? favs : Library.channels().filter(function (c) { return st.cat === '' || String(c.category_id) === st.cat; });
 
     var g = h('div', 'guide');

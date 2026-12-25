@@ -128,7 +128,8 @@ var UI = (function () {
 
   /** A name without a provider's prefix ("EN| ", "4K - ") and without the year at its end. */
   function clean(name) {
-    return String(name || '').replace(/^\s*[A-Z]{2,3}\s*[|:\-]\s+/, '').replace(/^(4K|FHD|HD|UHD)\s*[|:\-]\s*/i, '').replace(/\s*\((19|20)\d\d\)/, '').replace(/\s+/g, ' ').trim() || String(name || '');
+    // "(Hindi) (CAM)", "[Multi-Audio]": what a copy is, not what the title is called.
+    return String(name || '').replace(/\s*[\[(](?:[^\])]*\b(?:hindi|english|tamil|telugu|malayalam|kannada|bengali|bangla|marathi|punjabi|gujarati|urdu|korean|japanese|chinese|spanish|french|german|italian|turkish|arabic|multi|dual|audio|dubbed|subbed|subs?|cam|hdcam|hdts|telesync|4k|uhd|fhd|hd|hevc|1080p|720p|2160p|local)\b[^\])]*)[\])]/gi, '').replace(/^\s*[A-Z]{2,3}\s*[|:\-]\s+/, '').replace(/^(4K|FHD|HD|UHD)\s*[|:\-]\s*/i, '').replace(/\s*\((19|20)\d\d\)/, '').replace(/\s+/g, ' ').trim() || String(name || '');
   }
 
   function year(x) {
