@@ -85,11 +85,37 @@ var Library = (function () {
   function channels() { return data.live.filter(function (c) { return !shut(c.category_id, 'live') && !/^[^\w]*#{3,}/.test(c.name.replace(/^[A-Z]{2,4}\s*[:|]\s*/, '')); }); }
 
   /** How good a copy is for this viewer, smaller is better: their languages in order, then quality, cinema copies last. */
+  // ---- sound: LG's list of what it plays has no TrueHD, and DTS only on some sets; such a copy can be refused, or silent ----
+  var sounds = {};
+  function loadSounds() { Cache.get('sounds1').then(function (c) { if (c && c.value) sounds = c.value; }); }
+  /** 0 surround this TV plays, 1 stereo or not known, 8 a kind it may not play. */
+  function soundRank(x) {
+    var s = sounds[x.stream_id], c = s ? s.c : '', n = ' ' + x.name + ' ';
+    if (/dts|dca|truehd|mlp/.test(c) || (!c && /\b(dts|true-?hd)\b/i.test(n))) return 8;
+    if (/^(e?ac-?3)/.test(c) || (s && s.ch > 2) || (!c && /\b(atmos|ddp?\+?5\.1|eac3|ac3|5\.1)\b/i.test(n))) return 0;
+    return 1;
+  }
+  function soundWords(x) {
+    var s = sounds[x.stream_id], r = soundRank(x), c = s && s.c ? ({ eac3: 'Dolby Digital Plus', ac3: 'Dolby Digital', aac: 'AAC', dts: 'DTS', dca: 'DTS', truehd: 'TrueHD', mp3: 'MP3' })[s.c] || s.c.toUpperCase() : '';
+    return r === 8 ? (c || 'DTS or TrueHD') + ', may be silent here' : c ? c + (s.ch > 2 ? ' ' + (s.ch - 1) + '.1' : '') : r === 0 ? 'Surround' : '';
+  }
+  /** Asks the provider what sound the copies of a film have (its details, never the film itself). Resolves true when something new is known. */
+  function learnSound(copies) {
+    var l = copies.filter(function (x) { return x.stream_id != null && !sounds[x.stream_id]; }).slice(0, 6), news = false;
+    return l.reduce(function (p, x) {
+      return p.then(function () { return Xtream.filmInfo(x.stream_id); }).then(function (r) {
+        var a = r && r.info && r.info.audio, c = a && String(a.codec_name || '').toLowerCase();
+        sounds[x.stream_id] = c ? { c: c, ch: Number(a.channels) || 0 } : { c: '', ch: 0 };
+        if (c) news = true;
+      }).catch(function () { });
+    }, Promise.resolve()).then(function () { if (l.length) Cache.set('sounds1', sounds); return news; });
+  }
+
   function rank(x) {
     var f = of(x), w = wanted(), l;
     if (!w.length) l = f.lang === 'english' ? 0 : f.lang === '' ? 1 : 2;
     else { l = w.indexOf(f.lang); if (l < 0) l = f.lang === '' ? w.length : 50; }
-    return l * 10 + (f.q < 0 ? 9 : 3 - f.q);
+    return l * 40 + (f.q < 0 ? 9 : 3 - f.q) + soundRank(x) * (f.q < 0 ? 0 : 1.2);
   }
 
   function langOk(x) {
@@ -301,7 +327,7 @@ var Library = (function () {
     }).catch(function () { return null; });
   }
 
-  return { knownCount: function () { return Math.floor(Object.keys(known).length / 200); }, collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
+  return { rank: rank, loadSounds: loadSounds, learnSound: learnSound, soundWords: soundWords, soundRank: soundRank, knownCount: function () { return Math.floor(Object.keys(known).length / 200); }, collection: collection, set: set, of: of, language: language, quality: quality, shown: shown, list: list, fold: fold, sorted: sorted, categories: categories, channels: channels, shut: shut, isAdult: isAdult,
     changed: function () { shownCache = {}; facts = new WeakMap(); }, langs: langs, quick: quick, hiddenCats: hiddenCats, languagesFound: languagesFound, genresFound: genresFound,
     view: view, setView: setView, filtersOn: filtersOn, filterWords: filterWords, SORTS: SORTS, SHORT: SHORT, QUALITIES: QUALITIES, RATINGS: RATINGS, YEARS: YEARS, cap: cap,
     loadKnown: loadKnown, lookUp: lookUp, info: info, facts: facts2, score: score, imdb: imdb, tomato: tomato, genres: genres, picture: picture, waiting: function () { return waiting.length; }, like: like, sameChannel: sameChannel };

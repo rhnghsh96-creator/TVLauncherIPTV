@@ -3,6 +3,17 @@
 Newest first. Each release on GitHub carries `tvhome.apk`, which TVs running the launcher find by themselves
 (once a day, or Settings → THIS APP → Check for update) and offer with Fire TV's own Install screen.
 
+## Stage for LG 1.7 · 25 December 2026
+
+- **Match day**: Sports opens on today's games by kick-off time with their channels, or the next day's when there are none.
+- **League tables and top scorers.** OK on a club follows it.
+- **From the kick-off** on a game's page, on channels that keep their programmes; and a notice ten minutes before a team
+  you follow plays.
+- **Award winners** under Top 100: Oscars, BAFTA, Golden Globes, Cannes and the Emmys, by year.
+- **Search by description**: "90s heist film", "funny French series", "space films rated over 8".
+- **The best sound for this TV** is picked when a film has several copies, where the provider says what sound they have.
+- **Sound and subtitles are remembered** for each series.
+
 ## Stage for LG 1.6 · 25 December 2026
 
 - **Encore is simpler**: one suggestion with the reason for it, one row picked for you, and small posters.

@@ -85,6 +85,42 @@ var Encore = (function () {
     });
   }
 
+  /** One hundred of a public list described by `args`, from `at` on. */
+  function page(args, country, at) {
+    return post('query { l: popularTitles(country: ' + country + ', first: 100, offset: ' + at + ', ' + args + ')' + NODE.replace('%C', country) + ' }').then(function (r) { return parse(r && r.data && r.data.l && r.data.l.edges); });
+  }
+
+  // ---- awards, from Wikidata: every winner with its year ----
+  var AWARDS = [['Q102427', 'Oscar, Best Picture', 'film'], ['Q139184', 'BAFTA, Best Film', 'film'], ['Q1011509', 'Golden Globe, Drama', 'film'], ['Q179808', 'Palme d\'Or, Cannes', 'film'], ['Q989438', 'Emmy, Drama Series', 'series'], ['Q2110156', 'Emmy, Comedy Series', 'series']];
+  /** Resolves [{x, t, kind, key, won}] for the winners the provider has, the newest first; and how many there are in all. */
+  function winners(id) {
+    var a = AWARDS.filter(function (w) { return w[0] === id; })[0], ck = 'award1:' + id;
+    function fit(l) {
+      var used = {}, got = [];
+      l.forEach(function (w) {
+        var x = match({ kind: a[2], title: w[0], year: a[2] === 'film' ? w[2] : 0 }), k = x && (a[2] === 'film' ? 'film:' + x.stream_id : 'series:' + x.series_id);
+        if (x && !used[k]) { used[k] = 1; got.push({ x: x, t: null, kind: a[2], key: k, won: a[2] === 'film' ? w[2] : w[1] }); }
+      });
+      return { list: got, all: l.length };
+    }
+    return Cache.get(ck).then(function (c) {
+      if (c && Date.now() - c.at < 30 * 86400000) return fit(c.value);
+      var q = 'SELECT ?f ?fLabel (MAX(YEAR(?t)) AS ?y) (MIN(YEAR(?r)) AS ?ry) WHERE { ?f p:P166 ?s. ?s ps:P166 wd:' + id + '. ?f wdt:P345 ?i. FILTER(STRSTARTS(?i,"tt")) OPTIONAL { ?s pq:P585 ?t } OPTIONAL { ?f wdt:P577|wdt:P580 ?r } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul" } } GROUP BY ?f ?fLabel';
+      return new Promise(function (ok, no) {
+        var h = new XMLHttpRequest();
+        h.open('GET', 'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), true); h.timeout = 25000;
+        h.onload = function () { try { ok(JSON.parse(h.responseText).results.bindings); } catch (e) { no(e); } };
+        h.onerror = h.ontimeout = function () { no(new Error('offline')); };
+        h.send();
+      }).then(function (rows) {
+        var l = rows.map(function (b) { var ry = b.ry ? Number(b.ry.value) : 0; return [b.fLabel.value, b.y ? Number(b.y.value) : ry, ry]; }).filter(function (w) { return !/^Q\d+$/.test(w[0]) && (w[1] || w[2]); });
+        l.sort(function (p, r) { return (a[2] === 'film' ? r[2] - p[2] : r[1] - p[1]); });
+        if (l.length) Cache.set(ck, l);
+        return fit(l);
+      }).catch(function () { return c ? fit(c.value) : { list: [], all: 0 }; });
+    });
+  }
+
   /** As list(), but going on down the public list until the provider has 60 of it (or 500 have been read). */
   function deep(key, country, each) {
     var def = LISTS.filter(function (l) { return l[0] === key; })[0], ck = 'deep1:' + country + ':' + key, items = [];
@@ -181,5 +217,5 @@ var Encore = (function () {
     return [t.year || '', t.imdb ? 'IMDb ' + t.imdb.toFixed(1) : '', t.rt ? 'RT ' + t.rt + '%' : ''].filter(Boolean).join('  ·  ');
   }
 
-  return { LISTS: LISTS, post: post, top: top, deep: deep, list: list, build: build, match: match, onProvider: onProvider, facts: facts };
+  return { LISTS: LISTS, post: post, top: top, deep: deep, page: page, AWARDS: AWARDS, winners: winners, list: list, build: build, match: match, onProvider: onProvider, facts: facts };
 })();

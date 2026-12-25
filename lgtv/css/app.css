@@ -394,3 +394,6 @@ body { position: relative; width: 1920px; height: 1080px; overflow: hidden; back
 .mood.on { transform: scale(1.05); box-shadow: 0 0 0 5px #fff, 0 16px 40px rgba(0,0,0,.6); }
 .compact .poster, .compact .poster .art { width: 156px; } .compact .poster .art { height: 234px; }
 .compact .tile, .compact .grid .tile { margin-right: 20px; }
+.sound-note { font-size: 22px; color: rgba(255,255,255,.6); margin-top: 14px; }
+.rank.year { font-size: 24px; }
+.results { overflow: hidden; }

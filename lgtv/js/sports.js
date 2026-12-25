@@ -958,8 +958,107 @@ var Sports = (function () {
 
   var view = '', screen = null, MOST = 40;                 // screen: {el, put()} the sports screen in front
 
+  /** Match day: today's games by kick-off, what is on first; on a day without any, the next day's. */
+  function matchDay() {
+    var all = allGames(), today = all.filter(function (g) { return g.playing || dayOf(g) === 0; }), out = [], by = {}, head = '';
+    if (!today.length) {
+      var next = all.filter(function (g) { return g.state === 'pre' && g.start > now(); }).sort(inOrder)[0];
+      if (!next) return [];
+      today = all.filter(function (g) { return g.state === 'pre' && dayOf(g) === dayOf(next); });
+      head = dayHead(next) + '  ·  ';
+    }
+    today.sort(function (a, b) { return rank(a) - rank(b) || (rank(a) === 2 ? b.start - a.start : sortTime(a) - sortTime(b)) || (b.fav ? 1 : 0) - (a.fav ? 1 : 0); }).forEach(function (g) {
+      var k = g.playing ? 'On now' : rank(g) === 2 ? 'Finished' : head + (g.timeTbd ? 'Time to be confirmed' : time(g.start));
+      if (!by[k]) { by[k] = { path: '', name: k, games: [] }; out.push(by[k]); }
+      by[k].games.push(g);
+    });
+    return out;
+  }
+
+  // ---- tables and top scorers ---------------------------------------------------------------------------------
+
+  var kept6 = {}, tableOf = '';
+  function sixHours(url, make) {
+    var k = kept6[url];
+    if (k && now() - k.at < 6 * HOUR) return Promise.resolve(k.v);
+    return fetchJson(url).then(function (r) { var v = make(r); kept6[url] = { at: now(), v: v }; return v; });
+  }
+  function hasTable(path) { return /^soccer\//.test(path) && !/\.(fa|league_cup)$|fifa\.world/.test(path); }
+  function stat(e, n) { var s = arr(e.stats).filter(function (x) { return x.name === n; })[0]; return s ? str(s.displayValue) : ''; }
+  function readTable(r) {
+    return arr(r.children).map(function (c) { return { name: str(c.name), rows: arr(c.standings && c.standings.entries).map(function (e) {
+      var t = e.team || {}, l = arr(t.logos)[0];
+      return { id: str(t.id), name: str(t.shortDisplayName || t.displayName), full: str(t.displayName), logo: l ? str(l.href) : '', n: Number(stat(e, 'rank')) || 0, p: stat(e, 'gamesPlayed'), w: stat(e, 'wins'), d: stat(e, 'ties'), l: stat(e, 'losses'), gd: stat(e, 'pointDifferential'), pts: stat(e, 'points'), mark: e.note ? str(e.note.color) : '', why: e.note ? str(e.note.description) : '' };
+    }).sort(function (a, b) { return a.n - b.n; }) }; }).filter(function (t) { return t.rows.length; });
+  }
+  function readScorers(r) {
+    var out = {};
+    arr(r.stats).forEach(function (c) {
+      out[c.name] = arr(c.leaders).slice(0, 10).map(function (l) { var a = l.athlete || {}, m = /(\d+)\s*$/.exec(str(l.displayValue)); return { name: str(a.displayName), team: str((a.team || {}).shortDisplayName || (a.team || {}).displayName), n: m ? m[1] : str(l.value) }; });
+    });
+    return out;
+  }
+
+  function tables(wrap) {
+    var ls = leagues().filter(hasTable), bar = h('div', 'tools'), cols = h('div', 'sp-tables'), left = h('div', 'sp-table'), right = h('div', 'sp-scorers');
+    if (ls.indexOf(tableOf) < 0) tableOf = ls[0];
+    ls.forEach(function (p) { var c = Nav.make(h('div', 'chip' + (p === tableOf ? ' current' : ''), leagueName(p)), function () { tableOf = p; draw(); Nav.focus(app.querySelector('.sp-list .chip.current')); }); bar.appendChild(c); });
+    wrap.appendChild(bar); cols.appendChild(left); cols.appendChild(right); wrap.appendChild(cols);
+    left.appendChild(h('div', 'empty', 'Getting the table…'));
+    var path = tableOf;
+    sixHours(TABLES + path + '/standings', readTable).then(function (ts) {
+      if (!left.isConnected || path !== tableOf) return;
+      left.innerHTML = '';
+      if (!ts.length) { left.appendChild(h('div', 'empty', 'No table for this one yet.')); return; }
+      ts.forEach(function (t) {
+        if (ts.length > 1) left.appendChild(h('div', 'row-title', t.name));
+        function line(cells, cls) { var r = h('div', 'sp-trow' + (cls ? ' ' + cls : '')); cells.forEach(function (c, i) { r.appendChild(typeof c === 'string' ? h('div', 'c' + i, c) : c); }); return r; }
+        left.appendChild(line(['', h('div', 'c1'), 'P', 'W', 'D', 'L', 'GD', 'Pts'], 'head'));
+        t.rows.forEach(function (x) {
+          var n = h('div', 'c1'); n.appendChild(UI.art(logos(x.logo), 'sp-logo', x.name.slice(0, 3))); n.appendChild(h('span', '', x.name + (follows(path, x.id) ? ' ★' : '')));
+          var r = line([String(x.n), n, x.p, x.w, x.d, x.l, x.gd, x.pts], follows(path, x.id) ? 'mine' : '');
+          if (x.mark) r.style.borderLeftColor = x.mark;
+          r.dataset.id = 'club:' + x.id;
+          left.appendChild(Nav.make(r, function () { var on = toggleTeam({ path: path, id: x.id, name: x.full, logo: x.logo }); toast(follows(path, x.id) ? 'Following ' + x.name : 'No longer following ' + x.name); n.lastChild.textContent = x.name + (follows(path, x.id) ? ' ★' : ''); r.classList.toggle('mine', follows(path, x.id)); return on; }));
+        });
+      });
+      var seen = {}, key = h('div', 'sp-key');
+      ts[0].rows.forEach(function (x) { if (x.why && !seen[x.why]) { seen[x.why] = 1; var k = h('span', '', x.why); k.style.borderColor = x.mark; key.appendChild(k); } });
+      left.appendChild(key);
+      Stage.settle();
+    }).catch(function () { if (left.isConnected && path === tableOf) { left.innerHTML = ''; left.appendChild(h('div', 'empty', 'The table isn\'t available right now.')); } });
+    sixHours(BASE + path + '/statistics', readScorers).then(function (s) {
+      if (!right.isConnected || path !== tableOf) return;
+      [['goalsLeaders', 'Top scorers'], ['assistsLeaders', 'Most assists']].forEach(function (k) {
+        if (!s[k[0]] || !s[k[0]].length) return;
+        right.appendChild(h('div', 'row-title', k[1]));
+        s[k[0]].forEach(function (p, i) { var r = h('div', 'sp-prow'); r.appendChild(h('div', 'pn', String(i + 1))); var w = h('div', 'pw'); w.appendChild(h('div', '', p.name)); w.appendChild(h('div', 'pt', p.team)); r.appendChild(w); r.appendChild(h('div', 'pg', p.n)); right.appendChild(r); });
+      });
+    }).catch(function () { });
+  }
+
+  // ---- from the kick-off ----------------------------------------------------------------------------------------
+
+  /** A game's channel that keeps its programmes, long enough back for this game; or null. */
+  function archive(g) {
+    if (g.state === 'pre' || g.state === 'off' || typeof Guide === 'undefined' || now() - g.start < 4 * MIN) return null;
+    if (!g.place) placeOf(g);
+    return queue(g).filter(function (x) { return Number(x.e.c.tv_archive) === 1 && now() - g.start < (Number(x.e.c.tv_archive_duration) || 1) * DAY; })[0] || null;
+  }
+  function fromKickOff(g) {
+    var x = archive(g);
+    if (!x) { toast('None of this game\'s channels keeps its programmes'); return; }
+    var length = soccer(g) ? 135 * MIN : 4 * HOUR;
+    Guide.catchupItem(x.e.c, { start: g.start - 2 * MIN, stop: g.done ? g.start + length : Math.min(now(), g.start + length), title: gameName(g) }).then(function (it) {
+      if (Player.open()) return;
+      Stage.play(it, 0);
+      if (g.playing) toast('From the kick-off, up to now', 4000);
+    });
+  }
+
   function groupsOf(v) {
     var all = allGames();
+    if (v === 'match') return matchDay();
     if (v === 'live') return byLeague(liveNow());
     if (v === 'today') return byLeague(all.filter(function (g) { return g.playing || dayOf(g) === 0; }));
     if (v === 'tomorrow') return byLeague(all.filter(function (g) { return !g.playing && dayOf(g) === 1; }));
@@ -1000,10 +1099,10 @@ var Sports = (function () {
   function draw() {
     var f = Stage.frame('sports');
     f.body.classList.add('fixed');
-    if (!view) view = 'live';
+    if (!view) view = 'match';
     var chips = h('div', 'chips'), wrap = h('div', 'grid-wrap sp-list');
-    var defs = [['live', 'Live now'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['yours', 'Yours'], ['choose', 'Leagues & teams']].concat(leagues().map(function (p) { return [p, leagueName(p)]; }));
-    if (!defs.some(function (d) { return d[0] === view; })) view = 'today';
+    var defs = [['match', 'Match day'], ['live', 'Live now'], ['tomorrow', 'Tomorrow'], ['yours', 'Yours']].concat(leagues().some(hasTable) ? [['table', 'Tables']] : []).concat([['choose', 'Leagues & teams']]).concat(leagues().map(function (p) { return [p, leagueName(p)]; }));
+    if (!defs.some(function (d) { return d[0] === view; })) view = 'match';
     var mine = null;
     defs.forEach(function (d) {
       var c = Nav.make(h('div', 'chip' + (d[0] === view ? ' current' : ''), d[1]), function () { chosen = true; view = d[0]; draw(); });
@@ -1013,6 +1112,7 @@ var Sports = (function () {
     });
     f.body.appendChild(chips);
     f.body.appendChild(wrap);
+    if (view === 'table') { screen = null; tables(wrap); Nav.screen(app, mine); return; }
     if (view === 'choose') { screen = null; chooser(wrap); Nav.screen(app, mine); return; }
     screen = { el: wrap, put: function () { fillList(wrap, chips); }, tick: function () { if (view.indexOf('/') > 0) loadLeague(view); } };
     Nav.screen(app, mine);
@@ -1028,8 +1128,7 @@ var Sports = (function () {
   /** The list for the chip in front; when only scores changed, they are written into the rows already there. */
   function fillList(wrap, chips) {
     var live = liveNow().length;
-    if (!chosen && view === 'live' && tried && !live) { view = 'today'; chosen = true; mark(chips); }
-    var liveChip = chips.firstChild, words = 'Live now' + (live ? '  ·  ' + live : '');
+    var liveChip = chips.querySelector('[data-id="chip:live"]'), words = 'Live now' + (live ? '  ·  ' + live : '');
     if (liveChip.textContent !== words) liveChip.textContent = words;
     var groups = groupsOf(view), sig = view + '|' + hideScores() + '|' + (offline() && tried) + '|' + tried + '|' + groups.map(function (gr) { return gr.name + ':' + gr.games.slice(0, MOST).map(function (g) { return g.id; }); }).join(';');
     var now_ = {};
@@ -1072,7 +1171,7 @@ var Sports = (function () {
     if (view === 'yours') return 'Follow a team under "Leagues & teams", or press OK on a game that hasn\'t started to track it. Both show up here and on Home.';
     var next = allGames().filter(function (g) { return g.state === 'pre' && g.start > now(); }).sort(inOrder)[0];
     if (view === 'live') return 'Nothing on right now in your leagues.' + (next ? ' Next: ' + gameName(next) + ', ' + (dayOf(next) === 0 ? 'today' : dayOf(next) === 1 ? 'tomorrow' : dayWord(next)) + (next.timeTbd ? '' : ' ' + time(next.start)) + '.' : '');
-    if (view === 'today') return 'No games today in your leagues.';
+    if (view === 'match') return 'No games today or tomorrow in your leagues.';
     if (view === 'tomorrow') return 'No games tomorrow in your leagues.';
     return 'No games listed in the coming days.';
   }
@@ -1284,6 +1383,7 @@ var Sports = (function () {
     function buttons() {
       var was = Array.prototype.indexOf.call(acts.children, Nav.current()), list = [];
       if (!g.done && g.state !== 'off') list.push([(g.playing ? '▶   Watch' : '▶   Open the channel'), 'primary', function () { watch(g); }]);
+      if (archive(g)) list.push([g.playing ? 'From the kick-off' : '▶   Watch it from the kick-off', g.playing ? '' : 'primary', function () { fromKickOff(g); }]);
       if (g.state === 'pre') list.push([isTracked(g.id) ? '✓   Tracking' : '+   Track', '', function () { toggleTrack(g); buttons(); }]);
       if (!g.race) s.forEach(function (t) {
         if (t.id) list.push([(follows(g.path, t.id) ? '✓   Following ' : '+   Follow ') + t.name, '', function () { toggleTeam({ path: g.path, id: t.id, name: t.full || t.name, logo: t.logo }); buttons(); }]);
@@ -1454,7 +1554,22 @@ var Sports = (function () {
   }
 
   /** The notice for tracked games. With a film on, nothing is asked of the network: the listed time speaks. */
+  /** Ten minutes before a tracked game, or one of a team being followed, starts: once. */
+  function tellSoon() {
+    var told = Store.get('sport.soon', []), n = now(), more = false;
+    allGames().forEach(function (g) {
+      if (!(g.fav || g.tracked) || g.state !== 'pre' || g.timeTbd || told.indexOf(g.id) >= 0) return;
+      var left = g.start - n;
+      if (left <= 0 || left > 10.5 * MIN) return;
+      told.push(g.id); more = true;
+      var s = sure(g), m = Math.max(1, Math.round(left / MIN));
+      toast(gameName(g) + ' in ' + m + (m === 1 ? ' minute' : ' minutes') + (s ? '  ·  ' + tidyName(s.e.name) : ''), 9000);
+    });
+    if (more) Store.set('sport.soon', told.slice(-60));
+  }
+
   function tellStarts(byClock) {
+    tellSoon();
     var all = tracked(), some = false;
     all.forEach(function (t) {
       if (t.told) return;
@@ -1506,11 +1621,11 @@ var Sports = (function () {
         clockNow = o.now || function () { return Date.now(); };
         fetchJson = o.json || netJson;
         era++;
-        boards = {}; one = {}; nexts = {}; far = {}; failedAt = {}; inFlight = {}; details = {}; clubs = {}; places = {}; epg = {}; index = null; games = null; lastGood = 0; tried = false; view = ''; chosen = false; homeAsked = false; pickFrom = '';
+        kept6 = {}; boards = {}; one = {}; nexts = {}; far = {}; failedAt = {}; inFlight = {}; details = {}; clubs = {}; places = {}; epg = {}; index = null; games = null; lastGood = 0; tried = false; view = ''; chosen = false; homeAsked = false; pickFrom = '';
       },
       channels: function (live, cats) { return buildIndex(live, cats || [], true); },
       builds: function () { return builds; },
-      load: load, tick: tick, all: allGames, home: homeGames, game: game, sessions: sessions, match: match, queue: queue, fits: fits, bare: bare, bareUk: bareUk, fold: fold, leagueRank: leagueRank, eventNear: eventNear,
+      open: openGame, load: load, tick: tick, all: allGames, home: homeGames, game: game, sessions: sessions, match: match, queue: queue, fits: fits, bare: bare, bareUk: bareUk, fold: fold, leagueRank: leagueRank, eventNear: eventNear,
       otherDate: function (n) { return OTHER_DATE.test(n); }, namesOtherSession: namesOtherSession, raceName: raceName, sessionName: sessionName, byLeague: byLeague, when: when, whereWords: whereWords, periodNames: periodNames,
       statNumber: statNumber, statShare: statShare, pickStats: pickStats, leaderValue: leaderValue, parseSummary: parseSummary, leagues: leagues, teams: teams, toggleTeam: toggleTeam, toggleTrack: toggleTrack,
       tracked: tracked, heading: heading, live: netJson, BASE: BASE, TABLES: TABLES, view: function (v) { view = v; chosen = true; }

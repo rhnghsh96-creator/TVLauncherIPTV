@@ -51,12 +51,27 @@ var Player = (function () {
 
   /** The viewer's languages for sound and subtitles, once the stream says what it has (it can say so late). */
   function preferTracks() {
-    var a = video.audioTracks, t = video.textTracks, i, want = Store.get('audioLang', ''), sub = Store.get('subLang', '');
+    // What was picked for this series (or film) before comes first, then the choice in Settings.
+    var a = video.audioTracks, t = video.textTracks, i, mine = choices(), want = mine.a || Store.get('audioLang', ''), sub = mine.s || Store.get('subLang', '');
+    if (sub === 'off') { if (t && t.length && !att.read) { att.read = true; for (i = 0; i < t.length; i++) t[i].mode = 'disabled'; } sub = ''; }
     if (a && a.length > 1 && want && !att.heard) {
-      var hit = -1; for (i = 0; i < a.length; i++) if (hit < 0 && two(a[i].language) === want) hit = i;
+      var hit = -1; for (i = 0; i < a.length; i++) if (hit < 0 && (want === '#' + i || two(a[i].language) === want)) hit = i;
       if (hit >= 0) { att.heard = true; if (!a[hit].enabled) for (i = 0; i < a.length; i++) a[i].enabled = i === hit; }
     }
-    if (t && t.length && sub && !att.read) for (i = 0; i < t.length; i++) if (two(t[i].language) === sub) { att.read = true; t[i].mode = 'showing'; break; }
+    if (t && t.length && sub && !att.read) for (i = 0; i < t.length; i++) if (sub === '#' + i || two(t[i].language) === sub) { att.read = true; t[i].mode = 'showing'; break; }
+  }
+
+  function choiceKey() { return !item || item.kind === 'live' || item.kind === 'catchup' ? '' : seriesKey() ? 's' + seriesKey() : item.key; }
+  function choices() { return Store.get('tracks', {})[choiceKey()] || {}; }
+  /** Sound (`a`) or subtitles (`s`) picked by hand: kept for the whole series, or the film. By language, else by place. */
+  function choose(what, track, i) {
+    var k = choiceKey(); if (!k) return;
+    var all = Store.get('tracks', {}), was = all[k] || {}, l = track && track.language && track.language !== 'und' ? two(track.language) : '';
+    delete all[k];
+    was[what] = i < 0 ? 'off' : l || '#' + i;
+    all[k] = was;
+    var ks = Object.keys(all); while (ks.length > 200) delete all[ks.shift()];
+    Store.set('tracks', all);
   }
 
   function seriesKey() { return item && item.open && item.open.series ? item.open.series : ''; }
@@ -610,13 +625,13 @@ var Player = (function () {
     if (at && at.length > 1) {
       var names = [], cur = 0;
       for (i = 0; i < at.length; i++) { names.push([i, trackName(at[i], i)]); if (at[i].enabled) cur = i; }
-      row('Audio', names[cur][1], function (r) { pick('Audio', names, cur, function (n, w) { cur = n; att.heard = true; for (var k = 0; k < at.length; k++) at[k].enabled = k === n; r._value.textContent = w; }); });
+      row('Audio', names[cur][1], function (r) { pick('Audio', names, cur, function (n, w) { cur = n; att.heard = true; choose('a', at[n], n); for (var k = 0; k < at.length; k++) at[k].enabled = k === n; r._value.textContent = w; }); });
     } else row('Audio', 'One track', null);
     var subs = [[-1, 'Off']], on = -1;
     for (i = 0; tt && i < tt.length; i++) { subs.push([i, trackName(tt[i], i)]); if (tt[i].mode === 'showing') on = i; }
     if (Subs.on()) { subs.push([99, 'OpenSubtitles']); on = 99; }
     if (subs.length > 1) row('Subtitles', subs.filter(function (x) { return x[0] === on; })[0][1], function (r) {
-      pick('Subtitles', subs, on, function (n, w) { on = n; att.read = true; for (var k = 0; k < tt.length; k++) tt[k].mode = k === n ? 'showing' : 'disabled'; if (n !== 99) Subs.use(''); r._value.textContent = w; });
+      pick('Subtitles', subs, on, function (n, w) { on = n; att.read = true; if (n !== 99) choose('s', n < 0 ? null : tt[n], n); for (var k = 0; k < tt.length; k++) tt[k].mode = k === n ? 'showing' : 'disabled'; if (n !== 99) Subs.use(''); r._value.textContent = w; });
     });
     else row('Subtitles', 'None in this stream', null);
     if (!isLive) {

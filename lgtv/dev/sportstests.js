@@ -49,6 +49,38 @@ window.SportsTests = (function () {
   async function sports() { while (Player.open()) { Player.key(Keys.BACK); await S(50); } while (!$('.tab')) { K(27); await S(80); } tab('Settings'); await S(40); tab('Sports'); return until(3000, function () { return all('.sp-row').length > 0; }); }
 
   var T = {
+    // ---- match day, tables, kick-off, the ten-minute notice ----
+    matchDay: async function () {
+      await sports(); chip('Match day'); await S(200);
+      var heads = all('.sp-head .row-title').map(function (e) { return e.textContent; }), times = heads.filter(function (t) { return /^\d/.test(t); }), first = heads[0], fin = heads.indexOf('Finished');
+      var rows = all('.sp-row').length, live = X.all().filter(function (g) { return g.playing; }).length;
+      return (first === 'On now' && times.length > 0 && (fin < 0 || fin === heads.length - 1) && rows > live && live > 0) || JSON.stringify(heads);
+    },
+    tables: async function () {
+      var st = function (r, p, w, d, l, gd, pts) { return [['rank', r], ['gamesPlayed', p], ['wins', w], ['ties', d], ['losses', l], ['pointDifferential', gd], ['points', pts]].map(function (x) { return { name: x[0], displayValue: String(x[1]) }; }); };
+      var had = F['TABLE soccer/eng.1'];
+      F['TABLE soccer/eng.1'] = { children: [{ name: 'PL', standings: { entries: [{ team: { id: '364', shortDisplayName: 'Liverpool', displayName: 'Liverpool' }, stats: st(2, 16, 10, 3, 3, '+12', 33) }, { team: { id: '359', shortDisplayName: 'Arsenal', displayName: 'Arsenal' }, stats: st(1, 16, 11, 4, 1, '+14', 37), note: { color: '#81D6AC', description: 'Champions League' } }] } }] };
+      F['soccer/eng.1/statistics'] = { stats: [{ name: 'goalsLeaders', leaders: [{ displayValue: 'Matches: 16, Goals: 15', athlete: { displayName: 'A Striker', team: { displayName: 'Leeds United' } } }] }] };
+      await sports(); chip('Tables'); setTimeout(function () { F['TABLE soccer/eng.1'] = had; }, 3000); if (!await until(2800, function () { return all('.sp-trow').length === 3 && $('.sp-prow'); })) return 'no table';
+      var r = all('.sp-trow')[1], order = r.textContent.indexOf('Arsenal') >= 0 && /37$/.test(r.textContent), top = $('.sp-prow').textContent;
+      F['TABLE soccer/eng.1'] = had; r.click(); await S(60); var star = /★/.test(r.textContent) && Store.get('sport.teams', []).length === 1; r.click();
+      return (order && star && top === '1A StrikerLeeds United15') || JSON.stringify([order, star, top, r.textContent]);
+    },
+    fromKickOff: async function () {
+      await sports(); var g = X.all().filter(function (x) { return x.playing && x.place && x.place.list.length && NOW - x.start > 5 * 60000; })[0]; if (!g) return 'no live game';
+      X.open(g); await S(200); var before = all('.sp-acts .btn').some(function (b) { return /kick-off/.test(b.textContent); });
+      K(27); await S(100); var q = X.queue(g)[0].e.c; q.tv_archive = 1; q.tv_archive_duration = '3';
+      X.open(g); await S(200); var b = all('.sp-acts .btn').filter(function (e) { return /kick-off/.test(e.textContent); })[0]; if (!b) return 'no button';
+      var real = Guide.catchupItem, asked_ = null; Guide.catchupItem = function (c, show) { asked_ = [c === q, show.start === g.start - 120000, show.stop <= NOW + 1000 && show.stop > g.start]; return new Promise(function () { }); };
+      b.click(); Guide.catchupItem = real; q.tv_archive = 0;
+      return !before && JSON.stringify(asked_) === '[true,true,true]' || JSON.stringify([before, asked_]);
+    },
+    tenMinutesBefore: async function () {
+      await sports(); localStorage.removeItem('stage.sport.soon'); var g = X.all().filter(function (x) { return x.state === 'pre' && !x.timeTbd && x.start > NOW + 30 * 60000; }).sort(function (a, b) { return a.start - b.start; })[0]; if (!g) return 'no coming game';
+      Store.set('sport.tracked', [{ id: g.id, name: 'x', start: g.start, told: false }]); skew = g.start - NOW - 20 * 60000; $('#toast').textContent = ''; X.tick(); await S(250); var early = $('#toast').textContent;
+      skew = g.start - NOW - 10 * 60000; X.tick(); await S(250); var said = $('#toast').textContent; $('#toast').textContent = ''; skew += 60000; X.tick(); await S(250);
+      return (early === '' && / in 10 minutes/.test(said) && $('#toast').textContent === '') || JSON.stringify([early, said, $('#toast').textContent]);
+    },
     // ---- names and matching ----
     bareNames: function () {
       var same = ['US: ESPN HD', 'ESPN FHD', '(US) ESPN', 'ESPN backup', 'USA | ESPN 1080p'].map(function (n) { return [X.bare(n), 'espn']; });
@@ -140,13 +172,13 @@ window.SportsTests = (function () {
     // ---- the screens ----
     tabShowsLive: async function () {
       if (!await sports()) return 'no games drawn';
-      await until(2000, function () { return /4/.test($('.chip').textContent) || /5/.test($('.chip').textContent); });
+      var opensOn = $('.chip.current').textContent; chip('Live now'); await until(2000, function () { return /5/.test($('.chip.current').textContent); });
       var r = row('Everton'), t = r && r.textContent;
-      return eq([[$('.chip.current').textContent, 'Live now  ·  5'], [!!r, true], [/LIVE37'/.test(t), true], [r.querySelectorAll('.sp-score')[0].textContent + r.querySelectorAll('.sp-score')[1].textContent, '10'], [r.querySelector('.sp-name').textContent, 'Everton'], [r.querySelector('.sp-ch').textContent, 'US: USA NETWORK HD'],
+      return eq([[opensOn, 'Match day'], [$('.chip.current').textContent, 'Live now  ·  5'], [!!r, true], [/LIVE37'/.test(t), true], [r.querySelectorAll('.sp-score')[0].textContent + r.querySelectorAll('.sp-score')[1].textContent, '10'], [r.querySelector('.sp-name').textContent, 'Everton'], [r.querySelector('.sp-ch').textContent, 'US: USA NETWORK HD'],
         [row('Fulham').querySelector('.sp-ch').textContent, 'Often on UK: SKY SPORTS MAIN EVENT FHD'], [!!row('Aston Villa'), false], [all('.sp-row .sp-logo').length >= 9, true]]);
     },
     todayAndTomorrow: async function () {
-      await sports(); chip('Today'); await S(200);
+      await sports(); chip('Match day'); await S(200);
       var today = [!!row('Aston Villa'), !!row('Hull'), /17:30|5:30/.test(row('Hull').textContent), !!row('Coventry')];
       chip('Tomorrow'); await S(200);
       var later = [!!row('Coventry'), !!row('Aston Villa'), !!row('Race')];
@@ -168,12 +200,12 @@ window.SportsTests = (function () {
       return eq([[t, 'UK: TNT SPORTS 1 FHD'], [epgAsks.filter(function (x, i) { return epgAsks.indexOf(x) === i; }).length <= 8, true]]);      // its guide says "Live: Fulham v Brighton"
     },
     noProbing: async function () {
-      await fetch('/dev/set?linger=0.2'); await sports(); chip('Today'); await S(300); row('Fulham').parentNode.querySelector('.sp-info').click(); await S(900);
+      await fetch('/dev/set?linger=0.2'); await sports(); chip('Match day'); await S(300); row('Fulham').parentNode.querySelector('.sp-info').click(); await S(900);
       var log = await (await fetch('/dev/log')).json();
       return log.length === 0 || log.length + ' streams asked for by looking';
     },
     okTracks: async function () {
-      await sports(); chip('Today'); await S(200);
+      await sports(); chip('Match day'); await S(200);
       Nav.focus(row('Hull')); var id = cur().dataset.id; K(13); await S(300);
       var on = X.tracked().map(function (t) { return t.name; }), words = row('Hull').textContent, same = cur().dataset.id === id, played = Player.open();
       K(13); await S(300);
@@ -214,7 +246,7 @@ window.SportsTests = (function () {
     },
     hiddenScores: async function () {
       Store.set('sport.hide', true); await sports();
-      var r = row('Everton'), t = r.textContent; chip('Today'); await S(200);
+      var r = row('Everton'), t = r.textContent; chip('Match day'); await S(200);
       var over = row('Aston Villa').textContent, digits = all('.sp-score').map(function (s) { return s.textContent; }).join('');
       row('Spurs').parentNode.querySelector('.sp-info').click(); await S(500);
       var page = $('.sp-page').textContent, big = all('.sp-bigscore').map(function (s) { return s.textContent; }).join('');
@@ -262,18 +294,18 @@ window.SportsTests = (function () {
       return eq([[all('.sp-tile').length, 0], [all('.row-title').some(function (t) { return t.textContent === 'Sports'; }), false]]);
     },
     keysStayInView: async function () {
-      await sports(); chip('Today'); await S(200); var bad = [], seen = {};
+      await sports(); chip('Match day'); await S(200); var bad = [], seen = {};
       [40, 39, 40, 40, 40, 40, 40, 40, 37, 40, 40, 40, 38, 38, 39, 38].forEach(function (k, i) { K(k); seen[cur().dataset.id] = true; if (!cur().isConnected || !inView(cur())) bad.push(i + ':' + k); });
       return eq([[bad, []], [Object.keys(seen).length > 8, true]]);
     },
     readableRows: async function () {
-      await sports(); chip('Today'); await S(300);
+      await sports(); chip('Match day'); await S(300);
       var small = all('.sp-list *').filter(function (e) { return !e.children.length && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 22; }).length;
       var cut = all('.sp-row .sp-name, .sp-row .sp-state, .sp-row .sp-clock, .sp-row .sp-ch').filter(function (e) { return e.scrollWidth > e.clientWidth + 1 || (e.classList.contains('sp-ch') && e.scrollHeight > e.clientHeight + 2); }).map(function (e) { return e.textContent; });
       return eq([[small, 0], [cut, []]]);
     },
     indexOnce: async function () {
-      await sports(); var n = X.builds(); chip('Today'); await S(100); await X.load(); chip('Tomorrow'); await S(100); tab('Home'); await S(200);
+      await sports(); var n = X.builds(); chip('Match day'); await S(100); await X.load(); chip('Tomorrow'); await S(100); tab('Home'); await S(200);
       var same = X.builds() - n; Stage.data().live = Stage.data().live.slice(); X.toggleTrack(fromFeed('Hull')); await S(300);
       return eq([[same, 0], [X.builds() - n, 1]]);
     },
